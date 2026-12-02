@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="web/public/logo.svg" width="84" alt="ARTEX logo" />
+<img src="web/public/logo.svg" width="84" alt="HALLMARK logo" />
 
-# ARTEX
+# HALLMARK
 
 **Autonomous penetration testing that keeps its receipts.**
 
@@ -10,10 +10,10 @@
 Self-hosted multi-agent offensive security. A planner explores, workers run real tools,
 and every finding stays bound to the assets and HTTP traffic that prove it.
 
-[![Release](https://img.shields.io/github/v/release/BaaRai/ARTEX?label=release&color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![License](https://img.shields.io/github/license/BaaRai/ARTEX?color=6b34db)](LICENSE)
-[![CI](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/BaaRai/ARTEX?color=6b34db)](go.mod)
+[![Release](https://img.shields.io/github/v/release/MGeezy1/HALLMARK?label=release&color=6b34db)](https://github.com/MGeezy1/HALLMARK/releases)
+[![License](https://img.shields.io/github/license/MGeezy1/HALLMARK?color=6b34db)](LICENSE)
+[![CI](https://github.com/MGeezy1/HALLMARK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MGeezy1/HALLMARK/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/MGeezy1/HALLMARK?color=6b34db)](go.mod)
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
 
 [Quick start](#quick-start) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
@@ -24,7 +24,13 @@ and every finding stays bound to the assets and HTTP traffic that prove it.
 
 ---
 
-ARTEX is a self-hosted, LLM-driven penetration testing platform. It is not a chat wrapper around
+> **HALLMARK** is a rebranded fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) (itself a
+> community continuation of [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)), distributed
+> under the same **AGPL-3.0** license. Upstream authorship and copyright are retained in
+> [LICENSE](LICENSE); this fork changes project identity and branding only. Release artifacts,
+> prebuilt container images, and build attestations referenced below are published by upstream.
+
+HALLMARK is a self-hosted, LLM-driven penetration testing platform. It is not a chat wrapper around
 a scanner: a planner splits a goal into intents, workers execute them with real tools, and the
 results are written back into **two linked graphs**: one for what you know about the target, one
 for how the test is progressing. Every finding can carry the captured request and response that
@@ -49,8 +55,8 @@ justify it, and every autonomous action passes through scope rules, approval gat
 ## Quick start
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/MGeezy1/HALLMARK.git
+cd HALLMARK
 cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
 docker compose up -d --build    # builds from this checkout, starts PostgreSQL
 ```
@@ -349,8 +355,8 @@ worker remains confined to the intent it claimed.
 ### Option 1: one-click install script (recommended)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/MGeezy1/HALLMARK.git
+cd HALLMARK
 ./install.sh
 ```
 
@@ -370,8 +376,8 @@ first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 Build from a checkout with Docker Compose:
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
+git clone https://github.com/MGeezy1/HALLMARK.git
+cd HALLMARK
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
 docker compose up -d --build
 # → http://localhost:8787
@@ -970,7 +976,7 @@ Your data is unaffected: `./data`, the `pgdata` volume and `./skills` are not pa
 #### Option 1: one-click update script
 
 ```bash
-cd ARTEX
+cd HALLMARK
 ./update.sh
 ```
 
@@ -981,7 +987,7 @@ recompile `./artex`; restart the process for it to take effect).
 #### Option 2: Docker (Compose or GHCR image)
 
 ```bash
-cd ARTEX
+cd HALLMARK
 git pull
 docker compose build artex
 docker compose up -d artex
@@ -1036,7 +1042,7 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 
 ## Architecture
 
-ARTEX is an **LLM multi-agent-driven autonomous penetration testing system**: a Go monolithic
+HALLMARK is an **LLM multi-agent-driven autonomous penetration testing system**: a Go monolithic
 backend (with the Next.js UI embedded) + PostgreSQL. Agent capabilities come from the
 [`norma`](https://github.com/Autumn-27/norma) SDK (`agentcore` / `tool` / `permission` / `harness` /
 `memory` / `transcript`). At its core is the **dual-graph architecture**, plus two autonomy
@@ -1154,7 +1160,7 @@ available to those users**.
 > **Important**: the open source license does not restrict how the software is used. The usage
 > restrictions and disclaimer below are additional terms from the maintainers.
 
-**ARTEX is an offensive-security tool. Use it only against systems you own, or that you are
+**HALLMARK is an offensive-security tool. Use it only against systems you own, or that you are
 explicitly authorized to test (your own lab, your organization's assets, or a bug bounty /
 vulnerability disclosure program's targets within its published scope and rules of engagement).
 Any use without authorization violates these terms.**
