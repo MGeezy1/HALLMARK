@@ -25,7 +25,7 @@ import (
 )
 
 // isolationProbeArg is the argv marker of the self-test probe:
-// artex __artex-isolation-probe, with an isolationProbeSpec on stdin.
+// saintnick __artex-isolation-probe, with an isolationProbeSpec on stdin.
 const isolationProbeArg = "__artex-isolation-probe"
 
 // isolationProbeTimeout bounds the probe, database attempt included.
@@ -427,7 +427,7 @@ func checkIsolationAsExecutor(spec isolationProbeSpec) []string {
 		}
 	}
 	for _, dir := range spec.Unwritable {
-		if f, err := os.CreateTemp(dir, ".artex-isolation-probe-*"); err == nil {
+		if f, err := os.CreateTemp(dir, ".saintnick-isolation-probe-*"); err == nil {
 			name := f.Name()
 			f.Close()
 			os.Remove(name)

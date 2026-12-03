@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARTEX install script: 1) all-Docker  2) local build & run
+# Saint Nick install script: 1) all-Docker  2) local build & run
 set -euo pipefail
 cd "$(cd "$(dirname "$0")" && pwd)"
 
@@ -192,7 +192,7 @@ ensure_buildx(){
 
 # ensure_docker_engine refuses a container engine the sandbox cannot use, before
 # the four images are built. Rootless Podman answers the Docker CLI through its
-# compat socket, but artex-runner still mounts /var/run/docker.sock inside its
+# compat socket, but saintnick-runner still mounts /var/run/docker.sock inside its
 # container, so the install would end with an unhealthy runner after a full build.
 ensure_docker_engine(){
   local info
@@ -203,10 +203,10 @@ ensure_docker_engine(){
   fi
   case "${DOCKER_HOST:-}" in
     *podman*)
-      die "rootless Podman is not supported by the 0.7.1 sandbox: artex-runner mounts /var/run/docker.sock, while Podman exposes its socket under XDG_RUNTIME_DIR. Use Docker Engine (docker-ce or Docker Desktop); Podman compatibility is tracked in issue #742" ;;
+      die "rootless Podman is not supported by the 0.7.1 sandbox: saintnick-runner mounts /var/run/docker.sock, while Podman exposes its socket under XDG_RUNTIME_DIR. Use Docker Engine (docker-ce or Docker Desktop); Podman compatibility is tracked in issue #742" ;;
   esac
   if docker version 2>/dev/null | grep -qi podman; then
-    die "rootless Podman is not supported by the 0.7.1 sandbox: artex-runner mounts /var/run/docker.sock, while Podman exposes its socket under XDG_RUNTIME_DIR. Use Docker Engine (docker-ce or Docker Desktop); Podman compatibility is tracked in issue #742"
+    die "rootless Podman is not supported by the 0.7.1 sandbox: saintnick-runner mounts /var/run/docker.sock, while Podman exposes its socket under XDG_RUNTIME_DIR. Use Docker Engine (docker-ce or Docker Desktop); Podman compatibility is tracked in issue #742"
   fi
   if [ -n "${DOCKER_HOST:-}" ] && [ ! -S /var/run/docker.sock ]; then
     die "the sandbox runner needs /var/run/docker.sock but it is missing, and DOCKER_HOST is set to ${DOCKER_HOST}. Run Docker with its default socket, or make it available at /var/run/docker.sock; a configurable socket is tracked in issue #742"
@@ -235,12 +235,12 @@ install_docker(){
   stamp_version
   ensure_runner_token
   info "building the panel and the sandbox images from this checkout..."
-  "${COMPOSE_CMD[@]}" build artex artex-runner
-  "${COMPOSE_CMD[@]}" --profile build-only build artex-worker artex-egress-proxy
+  "${COMPOSE_CMD[@]}" build saintnick saintnick-runner
+  "${COMPOSE_CMD[@]}" --profile build-only build saintnick-worker saintnick-egress-proxy
   info "starting..."
   "${COMPOSE_CMD[@]}" up -d
   ok "started → http://localhost:8787"
-  info "view logs: ${COMPOSE_CMD[*]} logs -f artex"
+  info "view logs: ${COMPOSE_CMD[*]} logs -f saintnick"
 }
 
 # ── 2) Local build & run ──────────────────────────────
@@ -252,16 +252,16 @@ install_local(){
     2)
       ensure_docker 0
       local pw; pw="$(ask 'Postgres password (press Enter for random)' "$(rand)")"
-      docker run -d --name artex-pg -p 127.0.0.1:5432:5432 \
-        -e POSTGRES_USER=artex -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=artex \
-        -v artex-pg:/var/lib/postgresql/data postgres:16-alpine
-      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=artex DB_PASS="$pw" DB_NAME=artex DB_SSL=disable ;;
+      docker run -d --name saintnick-pg -p 127.0.0.1:5432:5432 \
+        -e POSTGRES_USER=saintnick -e POSTGRES_PASSWORD="$pw" -e POSTGRES_DB=saintnick \
+        -v saintnick-pg:/var/lib/postgresql/data postgres:16-alpine
+      DB_HOST=127.0.0.1 DB_PORT=5432 DB_USER=saintnick DB_PASS="$pw" DB_NAME=saintnick DB_SSL=disable ;;
     *)
       DB_HOST="$(ask 'Database host' 127.0.0.1)"
       DB_PORT="$(ask 'Port' 5432)"
-      DB_USER="$(ask 'User' artex)"
+      DB_USER="$(ask 'User' saintnick)"
       DB_PASS="$(ask 'Password' '')"
-      DB_NAME="$(ask 'Database name' artex)"
+      DB_NAME="$(ask 'Database name' saintnick)"
       DB_SSL="$(ask 'sslmode (disable/require)' disable)" ;;
   esac
 
@@ -296,19 +296,19 @@ JSON
     ( cd web && npm ci --ignore-scripts && npm run build:static )
     rm -rf server/webui/dist && mkdir -p server/webui && cp -r web/out server/webui/dist
     info "compiling embedded single binary..."
-    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -tags embedui -trimpath -ldflags "${LDFLAGS}" -o saintnick ./cmd/saintnick
   else
     warn "npm not detected: building a backend WITHOUT the embedded frontend (run npm run dev separately for the frontend)"
-    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o artex ./cmd/artex
+    CGO_ENABLED=0 go build -ldflags "${LDFLAGS}" -o saintnick ./cmd/saintnick
   fi
-  ok "build complete → ./artex"
+  ok "build complete → ./saintnick"
 
   info "starting... (Ctrl-C to exit)"
-  ./artex
+  ./saintnick
 }
 
 echo "=============================="
-echo "  ARTEX Install"
+echo "  Saint Nick Install"
 echo "  1) All-Docker install"
 echo "  2) Run locally (go build)"
 echo "=============================="

@@ -1,0 +1,18 @@
+# Optional GPU overlay for the offline ollama sidecar.
+#
+# Off by default. To run inference on an NVIDIA GPU (the host needs the NVIDIA
+# Container Toolkit installed), bring the stack up with BOTH files:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+#
+# llama3.1:8b fits comfortably in ~12 GB of VRAM. Without this overlay ollama
+# runs on CPU, which works but is slower.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

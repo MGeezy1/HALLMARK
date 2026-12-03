@@ -11,7 +11,7 @@ import (
 )
 
 // After the Saint Nick rebrand the fixed login identity is "SaintNick", not the
-// legacy "ARTEX". The JWT subject follows the same name.
+// legacy "Saint Nick". The JWT subject follows the same name.
 func TestLoginIdentityIsSaintNick(t *testing.T) {
 	m, err := NewManager(t.TempDir(), "")
 	if err != nil {
@@ -48,8 +48,8 @@ func TestLoginIdentityIsSaintNick(t *testing.T) {
 
 	// The legacy identity is rejected.
 	w = httptest.NewRecorder()
-	s.authLogin(w, httptest.NewRequest("POST", "/api/auth/login", strings.NewReader(`{"username":"ARTEX","password":"correct-horse-1"}`)))
+	s.authLogin(w, httptest.NewRequest("POST", "/api/auth/login", strings.NewReader(`{"username":"Saint Nick","password":"correct-horse-1"}`)))
 	if w.Code != 401 {
-		t.Fatalf("legacy ARTEX login should be rejected, status=%d body=%s", w.Code, w.Body.String())
+		t.Fatalf("legacy Saint Nick login should be rejected, status=%d body=%s", w.Code, w.Body.String())
 	}
 }

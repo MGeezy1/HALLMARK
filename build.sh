@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARTEX cross-platform release builder.
+# Saint Nick cross-platform release builder.
 #
 # The default mode builds one target and embeds the already-exported frontend.
 # `./build.sh --release` builds and packages all supported desktop/server targets.
@@ -9,7 +9,7 @@
 #   SANTA_TARGET_ARCH=amd64           One target arch in single-target mode.
 #   SANTA_TARGETS=linux/amd64,...     Comma-separated targets for multi-target mode.
 #   SANTA_BUILD_VERSION=vX.Y.Z        Version embedded in the binary and archive name.
-#   SANTA_OUTPUT=/path/to/artex       Explicit binary path in single-target mode.
+#   SANTA_OUTPUT=/path/to/saintnick       Explicit binary path in single-target mode.
 #   SANTA_OUTPUT_DIR=dist             Directory for default binary paths.
 #   SANTA_PACKAGE=1                   Create a zip archive for each target.
 #   SANTA_PACKAGE_DIR=dist            Directory for release archives.
@@ -179,7 +179,7 @@ package_binary() {
   binary="$1"
   goos="$2"
   goarch="$3"
-  package_name="artex-${SANTA_BUILD_VERSION}-${goos}-${goarch}"
+  package_name="saintnick-${SANTA_BUILD_VERSION}-${goos}-${goarch}"
   package_root="${SANTA_PACKAGE_DIR}/${package_name}"
   archive="${SANTA_PACKAGE_DIR}/${package_name}.zip"
 
@@ -188,7 +188,7 @@ package_binary() {
   mkdir -p "$package_root"
   cp "$binary" "$package_root/"
   # The guardian start script is the official entry point: the page's one-click
-  # update relies on it to relaunch the process after it exits; running the artex
+  # update relies on it to relaunch the process after it exits; running the saintnick
   # binary directly means it never comes back up after an update. Ship only the one
   # matching the target OS.
   if [ "$goos" = "windows" ]; then
@@ -218,12 +218,12 @@ build_target() {
     *) die "unsupported OS: $goos (supported: linux, darwin, windows)" ;;
   esac
 
-  binary_name="artex"
-  [ "$goos" = "windows" ] && binary_name="artex.exe"
+  binary_name="saintnick"
+  [ "$goos" = "windows" ] && binary_name="saintnick.exe"
   if [ -n "${SANTA_OUTPUT:-}" ] && [ "$SANTA_RELEASE" != "1" ]; then
     output="$SANTA_OUTPUT"
   else
-    output="${SANTA_OUTPUT_DIR}/artex-${goos}-${goarch}/${binary_name}"
+    output="${SANTA_OUTPUT_DIR}/saintnick-${goos}-${goarch}/${binary_name}"
   fi
   mkdir -p "$(dirname "$output")"
 
@@ -239,7 +239,7 @@ build_target() {
     -trimpath \
     -ldflags "${LDFLAGS}" \
     -o "$output" \
-    ./cmd/artex
+    ./cmd/saintnick
 
   compress_binary "$output" "$goos"
   if command -v file >/dev/null 2>&1; then file "$output"; fi

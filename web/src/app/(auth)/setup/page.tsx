@@ -11,6 +11,8 @@ import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 
+import { WinterScene } from "../_components/winter-scene";
+
 export default function SetupPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -63,22 +65,32 @@ export default function SetupPage() {
 
   return (
     <div className="flex h-dvh">
-      {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex items-center justify-center">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
+      {/* Left panel — North Pole scene */}
+      <div className="relative hidden flex-col justify-center overflow-hidden lg:flex lg:w-1/2">
+        <WinterScene />
+        <div className="relative z-10 p-12 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <picture className="contents">
-            <source srcSet="/logo.webp" type="image/webp" />
-            <img src="/logo.png" alt="HALLMARK" width={160} height={160} className="relative brightness-0 invert" />
+            <source srcSet="/logo.svg" type="image/svg+xml" />
+            <img
+              src="/logo.svg"
+              alt="Saint Nick"
+              width={92}
+              height={92}
+              className="mx-auto drop-shadow-[0_0_26px_rgba(255,220,140,0.55)]"
+            />
           </picture>
+          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.65)]">
+            Saint Nick
+          </h1>
+          <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-white/75">
+            {t("Set up your workshop to begin.")}
+          </p>
         </div>
       </div>
 
       {/* Right panel */}
-      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
+      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-1/2">
         <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
           <div className="space-y-4 text-center">
             <h2 className="text-2xl font-medium tracking-tight">
@@ -90,7 +102,7 @@ export default function SetupPage() {
                     "The backend or database is temporarily unavailable. To avoid overwriting a password already set on this instance, setup is temporarily closed — restore the service and try again.",
                   )
                 : t(
-                    "First time using HALLMARK? Enter the setup token from the server log, then set a login password for the account (at least 12 characters)",
+                    "First time using Saint Nick? Enter the setup token from the server log, then set a login password for the account (at least 12 characters)",
                   )}
             </p>
           </div>

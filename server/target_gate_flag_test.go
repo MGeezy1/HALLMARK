@@ -579,7 +579,7 @@ func TestJWTSubject(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := jwtSubject(token, key); got != "SaintNick" {
-		t.Fatalf("subject = %q, want ARTEX", got)
+		t.Fatalf("subject = %q, want Saint Nick", got)
 	}
 	if got := jwtSubject(token, []byte("another key, another key, another")); got != "" {
 		t.Fatalf("subject of a token signed with another key = %q, want none", got)

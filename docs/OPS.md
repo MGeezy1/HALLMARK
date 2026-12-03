@@ -1,4 +1,4 @@
-# ARTEX operations
+# Saint Nick operations
 
 ## 1. Startup
 
@@ -7,7 +7,7 @@ Docker (recommended):
 ```bash
 cp .env.example .env          # set POSTGRES_PASSWORD; optionally an LLM key
 docker compose up -d --build
-docker compose logs artex | grep "Setup token"
+docker compose logs saintnick | grep "Setup token"
 ```
 
 Open `http://localhost:8787`. The first visit to `/setup` asks for the one-time setup
@@ -17,7 +17,7 @@ page: ...` in `server/auth.go`).
 From source (no embedded UI):
 
 ```bash
-go run ./cmd/artex                       # backend only, 127.0.0.1:8787
+go run ./cmd/saintnick                       # backend only, 127.0.0.1:8787
 cd web && npm run dev                    # UI on :5173, /api proxied to the backend
 # or: ./dev.sh                           # both, plus the traffic proxy on :8788
 ```
@@ -56,7 +56,7 @@ scripts/backup.sh --with-data --keep 30 # also archive the data/ bind mount
 The dump runs inside the `postgres` compose service, so no host `psql` is needed. Restore:
 
 ```bash
-gunzip -c backups/artex-db-<ts>.sql.gz | docker compose exec -T postgres \
+gunzip -c backups/saintnick-db-<ts>.sql.gz | docker compose exec -T postgres \
   psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
 ```
 
@@ -107,8 +107,8 @@ example after running unisolated or after an incident):
 SANTA_PG_DSN="$SANTA_PG_DSN" scripts/rotate-secrets.sh --key-dir ./keys
 
 # Inside Docker Compose:
-docker compose exec artex /app/scripts/rotate-secrets.sh --key-dir /app/keys --dsn "$SANTA_PG_DSN" --artex-bin /app/artex
-docker compose restart artex
+docker compose exec saintnick /app/scripts/rotate-secrets.sh --key-dir /app/keys --dsn "$SANTA_PG_DSN" --saintnick-bin /app/saintnick
+docker compose restart saintnick
 ```
 
 What the script does:
@@ -120,5 +120,5 @@ What the script does:
    If the database transaction fails, neither key file changes.
 3. Atomically replaces `secret.key` and `jwt.key` via `mv` and `fsync`s the directory.
 4. Invalidates all existing JWT sessions (both by replacing `jwt.key` and by
-   incrementing `auth.password_version`). Restart ARTEX immediately afterwards so
+   incrementing `auth.password_version`). Restart Saint Nick immediately afterwards so
    the running server loads the new keys.

@@ -1,5 +1,5 @@
 -- Operator approval before acquiring third-party code.
--- Opt-in: apply with hardening/apply-intercept-rules.sh (restarting the artex
+-- Opt-in: apply with hardening/apply-intercept-rules.sh (restarting the saintnick
 -- service reloads the rule cache). Idempotent: re-running replaces the
 -- [hardening] rules and the skill-visibility rows.
 --

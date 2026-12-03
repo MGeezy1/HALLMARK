@@ -1,6 +1,6 @@
 # Opt-in Linux Transparent TCP Inbound & Raw TCP Recording (P4.1b)
 
-ARTEX ships an opt-in **Linux-only IPv4 transparent TCP inbound listener** in `traffic/` that accepts connections redirected by `iptables` or `nftables` `REDIRECT` rules, recovers each socket's original IPv4 destination via `getsockopt(SOL_IP, SO_ORIGINAL_DST)`, enforces the existing target gate and egress governor before dialing, and records the connection in SQLite `raw_tcp_streams`.
+Saint Nick ships an opt-in **Linux-only IPv4 transparent TCP inbound listener** in `traffic/` that accepts connections redirected by `iptables` or `nftables` `REDIRECT` rules, recovers each socket's original IPv4 destination via `getsockopt(SOL_IP, SO_ORIGINAL_DST)`, enforces the existing target gate and egress governor before dialing, and records the connection in SQLite `raw_tcp_streams`.
 
 ## Opt-in Configuration (Off by Default)
 
@@ -13,11 +13,11 @@ ARTEX ships an opt-in **Linux-only IPv4 transparent TCP inbound listener** in `t
 - **Requires traffic recorder**: the server only starts the transparent TCP listener when the traffic recorder is enabled (inside the traffic proxy block in `server/manager.go`). If traffic capture is disabled, setting these environment variables does not open a listener.
 - **Linux only**: on non-Linux operating systems (`windows`, `darwin`), leaving the flag off is a no-op; explicitly enabling it logs `ErrTransparentTCPNotLinux` and leaves the listener disabled.
 - **IPv4 only (IPv6 not covered)**: P4.1b recovers `SO_ORIGINAL_DST` (`SOL_IP`, `AF_INET`) for IPv4 TCP sockets only. IPv6 (`IP6T_SO_ORIGINAL_DST`) is **not covered**; IPv6 bind addresses and IPv6 sockets are refused.
-- **Firewall never touched by ARTEX**: ARTEX never installs, modifies, or deletes `iptables`/`nftables` rules. Root or `CAP_NET_ADMIN` is required **only** by the operator when installing and cleaning up the host redirect rules—never to run ARTEX itself.
+- **Firewall never touched by Saint Nick**: Saint Nick never installs, modifies, or deletes `iptables`/`nftables` rules. Root or `CAP_NET_ADMIN` is required **only** by the operator when installing and cleaning up the host redirect rules—never to run Saint Nick itself.
 
 ## Firewall Rules & Cleanup (Operator-Managed)
 
-Choose **either** `iptables` **or** `nftables`. Always exclude the UID running ARTEX (example: `artex`) from local `OUTPUT` redirect rules so ARTEX's own outbound dials do not loop back into the transparent listener.
+Choose **either** `iptables` **or** `nftables`. Always exclude the UID running Saint Nick (example: `saintnick`) from local `OUTPUT` redirect rules so Saint Nick's own outbound dials do not loop back into the transparent listener.
 
 ### Option 1: `iptables` (IPv4 local `OUTPUT` REDIRECT)
 
@@ -26,10 +26,10 @@ Install into a dedicated chain so cleanup is atomic:
 ```bash
 # Requires root or CAP_NET_ADMIN
 sudo iptables -t nat -N SANTA_TRANSPARENT
-# Never redirect ARTEX's own outbound dials or loopback traffic
-sudo iptables -t nat -A SANTA_TRANSPARENT -m owner --uid-owner artex -j RETURN
+# Never redirect Saint Nick's own outbound dials or loopback traffic
+sudo iptables -t nat -A SANTA_TRANSPARENT -m owner --uid-owner saintnick -j RETURN
 sudo iptables -t nat -A SANTA_TRANSPARENT -d 127.0.0.0/8 -j RETURN
-# Example: redirect outbound TCP to lab target 198.51.100.0/24 into ARTEX on 127.0.0.1:1081
+# Example: redirect outbound TCP to lab target 198.51.100.0/24 into Saint Nick on 127.0.0.1:1081
 sudo iptables -t nat -A SANTA_TRANSPARENT -p tcp -d 198.51.100.0/24 -j REDIRECT --to-ports 1081
 sudo iptables -t nat -A OUTPUT -p tcp -j SANTA_TRANSPARENT
 ```
@@ -54,7 +54,7 @@ sudo nft -f - <<'NFT'
 table ip artex_transparent {
   chain output {
     type nat hook output priority -100; policy accept;
-    meta skuid "artex" return
+    meta skuid "saintnick" return
     ip daddr 127.0.0.0/8 return
     ip daddr 198.51.100.0/24 tcp redirect to :1081
   }

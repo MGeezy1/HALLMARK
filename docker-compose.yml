@@ -2,10 +2,10 @@ services:
   postgres:
     image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-artex}
+      POSTGRES_USER: ${POSTGRES_USER:-saintnick}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-artex}
-      # Password (SCRAM) for every TCP connection from another container, artex's
+      POSTGRES_DB: ${POSTGRES_DB:-saintnick}
+      # Password (SCRAM) for every TCP connection from another container, saintnick's
       # included; the server's isolation self-test checks that the agent cannot
       # connect without it. Applied when the database is first initialised (a new
       # pgdata volume); the image keeps trust for connections from inside this
@@ -14,13 +14,13 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-artex} -d ${POSTGRES_DB:-artex}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-saintnick} -d ${POSTGRES_DB:-saintnick}"]
       interval: 5s
       timeout: 3s
       retries: 10
     restart: unless-stopped
 
-  artex:
+  saintnick:
     # Built from this checkout. The previous reference was a third-party
     # namespace whose repository is gone: whoever controls that name could
     # publish the tag this file would pull.
@@ -31,7 +31,7 @@ services:
         SANTA_REVISION: ${SANTA_REVISION:-}
     extra_hosts:
       - "host.docker.internal:host-gateway"
-    image: artex:local
+    image: saintnick:local
     # Agent processes run as an unprivileged executor (-exec-uid): no setuid program
     # or file capability may raise them back to root.
     security_opt:
@@ -39,29 +39,32 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      artex-runner:
+      saintnick-runner:
         condition: service_healthy
     networks:
       - default
       - runner-net
+      - ollama-net
     environment:
       # Parts, not a pasted URL. PostgresDSN percent-encodes the password, so a
       # value with / ? % @ : or a space still connects. SANTA_PG_DSN, when set,
       # would override these and is responsible for its own escaping.
       SANTA_PG_HOST: postgres
       SANTA_PG_PORT: "5432"
-      SANTA_PG_USER: ${POSTGRES_USER:-artex}
+      SANTA_PG_USER: ${POSTGRES_USER:-saintnick}
       SANTA_PG_PASSWORD: ${POSTGRES_PASSWORD:?Please set POSTGRES_PASSWORD in .env}
-      SANTA_PG_DBNAME: ${POSTGRES_DB:-artex}
+      SANTA_PG_DBNAME: ${POSTGRES_DB:-saintnick}
       SANTA_PG_SSLMODE: disable
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      SANTA_LLM_PROVIDER: ${SANTA_LLM_PROVIDER:-}
-      SANTA_LLM_MODEL: ${SANTA_LLM_MODEL:-}
-      SANTA_LLM_BASE_URL: ${SANTA_LLM_BASE_URL:-}
+      # Default inference is the offline `ollama` sidecar (see the ollama service
+      # below). Override any of these in .env to point at a different provider.
+      SANTA_LLM_PROVIDER: ${SANTA_LLM_PROVIDER:-ollama}
+      SANTA_LLM_MODEL: ${SANTA_LLM_MODEL:-llama3.1:8b}
+      SANTA_LLM_BASE_URL: ${SANTA_LLM_BASE_URL:-http://ollama:11434}
       SANTA_LLM_PROXY: ${SANTA_LLM_PROXY:-}
-      # Exact host:port list the model-list fetch may reach on private addresses (e.g. host.docker.internal:11434 for Ollama).
-      SANTA_LLM_PRIVATE_ENDPOINTS: ${SANTA_LLM_PRIVATE_ENDPOINTS:-}
+      # Exact host:port list the model-list fetch may reach on private addresses.
+      SANTA_LLM_PRIVATE_ENDPOINTS: ${SANTA_LLM_PRIVATE_ENDPOINTS:-ollama:11434}
       SANTA_JWT_KEY_DIR: /app/keys
       # Optional: key for secrets at rest; empty = keys/secret.key (generated at first start).
       SANTA_SECRET_KEY: ${SANTA_SECRET_KEY:-}
@@ -81,10 +84,13 @@ services:
       # Agent execution runs in disposable per-task worker containers. The
       # runner is part of this compose file; its token must be set in .env.
       SANTA_SANDBOX: ${SANTA_SANDBOX:-required}
-      SANTA_RUNNER_URL: ${SANTA_RUNNER_URL:-http://artex-runner:8789}
+      SANTA_RUNNER_URL: ${SANTA_RUNNER_URL:-http://saintnick-runner:8789}
       SANTA_RUNNER_TOKEN: ${SANTA_RUNNER_TOKEN:?Please set SANTA_RUNNER_TOKEN in .env}
     ports:
-      - "${SANTA_BIND_ADDR:-127.0.0.1}:8787:8787"
+      # Published on 0.0.0.0 by default so the console is reachable from other
+      # hosts/containers/networks. Set SANTA_BIND_ADDR=127.0.0.1 in .env to keep
+      # it host-local.
+      - "${SANTA_BIND_ADDR:-0.0.0.0}:8787:8787"
       - "127.0.0.1:8788:8788"
     volumes:
       # Bind the runtime data directory (traffic index, task files, transcripts, etc.) to data/ in the project root,
@@ -98,11 +104,11 @@ services:
       - ./skills:/app/skills
     restart: unless-stopped
 
-  artex-runner:
+  saintnick-runner:
     build:
       context: .
       dockerfile: Dockerfile.runner
-    image: artex-runner:local
+    image: saintnick-runner:local
     networks:
       - runner-net
     volumes:
@@ -111,13 +117,13 @@ services:
       - ./data/egress-audit:/app/data/egress-audit
     environment:
       SANTA_RUNNER_TOKEN: ${SANTA_RUNNER_TOKEN:?Please set SANTA_RUNNER_TOKEN in .env}
-      SANTA_WORKER_IMAGE: ${SANTA_WORKER_IMAGE:-artex-worker:local}
-      SANTA_EGRESS_PROXY_IMAGE: ${SANTA_EGRESS_PROXY_IMAGE:-artex-egress-proxy:local}
+      SANTA_WORKER_IMAGE: ${SANTA_WORKER_IMAGE:-saintnick-worker:local}
+      SANTA_EGRESS_PROXY_IMAGE: ${SANTA_EGRESS_PROXY_IMAGE:-saintnick-egress-proxy:local}
       SANTA_WORKSPACE_ROOT: /app/data/tasks
       SANTA_HOST_WORKSPACE_ROOT: ${SANTA_HOST_WORKSPACE_ROOT:-./data/tasks}
       SANTA_AUDIT_ROOT: /app/data/egress-audit
       SANTA_HOST_AUDIT_ROOT: ${SANTA_HOST_AUDIT_ROOT:-./data/egress-audit}
-      SANTA_TASK_NET_PREFIX: ${SANTA_TASK_NET_PREFIX:-artex-task-}
+      SANTA_TASK_NET_PREFIX: ${SANTA_TASK_NET_PREFIX:-saintnick-task-}
       SANTA_EGRESS_NET: ${SANTA_EGRESS_NET:-egress-net}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$SANTA_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
@@ -126,22 +132,43 @@ services:
       retries: 10
     restart: unless-stopped
 
-  artex-worker:
+  saintnick-worker:
     build:
       context: .
       dockerfile: Dockerfile.worker
-    image: artex-worker:local
+    image: saintnick-worker:local
     profiles: ["build-only"]
 
-  artex-egress-proxy:
+  saintnick-egress-proxy:
     build:
       context: .
       dockerfile: Dockerfile.egress-proxy
-    image: artex-egress-proxy:local
+    image: saintnick-egress-proxy:local
     profiles: ["build-only"]
+
+  # Offline local inference. Built from Dockerfile.ollama, which bakes the model
+  # into the image at build time. Attached ONLY to ollama-net (internal: true),
+  # so it has no route to the internet at runtime and is reachable only by the
+  # saintnick app at http://ollama:11434. No ports are published to the host.
+  ollama:
+    build:
+      context: .
+      dockerfile: Dockerfile.ollama
+      args:
+        SANTA_OLLAMA_MODEL: ${SANTA_OLLAMA_MODEL:-llama3.1:8b}
+    image: saintnick-ollama:local
+    networks:
+      - ollama-net
+    volumes:
+      - ollama-models:/root/.ollama
+    restart: unless-stopped
 
 networks:
   runner-net:
+    internal: true
+  # No gateway → the ollama container cannot reach the internet. This is what
+  # makes inference "offline"; the app sits on this net plus the default net.
+  ollama-net:
     internal: true
   egress-net:
     name: ${SANTA_EGRESS_NET:-egress-net}
@@ -149,3 +176,4 @@ networks:
 
 volumes:
   pgdata:
+  ollama-models:

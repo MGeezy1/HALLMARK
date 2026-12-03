@@ -50,7 +50,7 @@ func TestSealedEnvironmentHandoff(t *testing.T) {
 		return
 	}
 	want := map[string]string{
-		"SANTA_PG_DSN":      "postgres://artex:p@ss@db.internal/artex?sslmode=disable\nsecond line\twith tab",
+		"SANTA_PG_DSN":      "postgres://saintnick:p@ss@db.internal/saintnick?sslmode=disable\nsecond line\twith tab",
 		"SANTA_PG_PASSWORD": "p/ss w@rd?#%",
 		"SANTA_SECRET_KEY":  "",
 		"ANTHROPIC_API_KEY": "sk-ant-test",

@@ -157,7 +157,7 @@ func TestPrepareExecPrivilegeOwnsKeysAndConfigAsRoot(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { os.RemoveAll(filepath.SplitList(os.Getenv("PATH"))[0]) })
-	// As at startup (cmd/artex): the 0755 key dir is locked down before the self-test.
+	// As at startup (cmd/saintnick): the 0755 key dir is locked down before the self-test.
 	if err := LockDownKeyDir(keyDir); err != nil {
 		t.Fatal(err)
 	}
@@ -264,9 +264,9 @@ func TestIsolationSelfTestDetectsPasswordlessDatabaseAsRoot(t *testing.T) {
 	f := newIsolationRootFixture(t)
 	host, port := fakeTrustPG(t)
 	tg := f.targets()
-	tg.DSN = "postgres://artex:server-password@" + host + ":" + strconv.Itoa(int(port)) + "/artex"
+	tg.DSN = "postgres://saintnick:server-password@" + host + ":" + strconv.Itoa(int(port)) + "/saintnick"
 	err := IsolationSelfTest(f.priv, tg)
-	if err == nil || !strings.Contains(err.Error(), `database session as "artex"`) {
+	if err == nil || !strings.Contains(err.Error(), `database session as "saintnick"`) {
 		t.Fatalf("self-test against a passwordless database: %v", err)
 	}
 }

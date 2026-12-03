@@ -1,4 +1,4 @@
-# ARTEX sandbox compatibility overlay.
+# Saint Nick sandbox compatibility overlay.
 #
 # Since 0.7.1 the runner, worker and egress proxy are part of
 # docker-compose.yml and docker-compose.ghcr.yml, so a plain
@@ -7,30 +7,30 @@
 # it is no longer required.
 #
 # Security boundary:
-# - artex (panel): holds DB credentials, keys, LLM keys; never mounts docker.sock;
-#   routes every agent execution to artex-runner over internal runner-net.
-# - artex-runner: ONLY service mounting /var/run/docker.sock; listens on :8789 on
+# - saintnick (panel): holds DB credentials, keys, LLM keys; never mounts docker.sock;
+#   routes every agent execution to saintnick-runner over internal runner-net.
+# - saintnick-runner: ONLY service mounting /var/run/docker.sock; listens on :8789 on
 #   runner-net only; requires Authorization: Bearer $SANTA_RUNNER_TOKEN.
-# - artex-worker / artex-egress-proxy: built via compose, instantiated per task by
-#   artex-runner on an isolated internal: true network artex-task-<id>.
+# - saintnick-worker / saintnick-egress-proxy: built via compose, instantiated per task by
+#   saintnick-runner on an isolated internal: true network saintnick-task-<id>.
 services:
-  artex:
+  saintnick:
     networks:
       - default
       - runner-net
     depends_on:
-      artex-runner:
+      saintnick-runner:
         condition: service_healthy
     environment:
       SANTA_SANDBOX: ${SANTA_SANDBOX:-required}
-      SANTA_RUNNER_URL: ${SANTA_RUNNER_URL:-http://artex-runner:8789}
+      SANTA_RUNNER_URL: ${SANTA_RUNNER_URL:-http://saintnick-runner:8789}
       SANTA_RUNNER_TOKEN: ${SANTA_RUNNER_TOKEN:?Please set SANTA_RUNNER_TOKEN in .env}
 
-  artex-runner:
+  saintnick-runner:
     build:
       context: .
       dockerfile: Dockerfile.runner
-    image: artex-runner:local
+    image: saintnick-runner:local
     networks:
       - runner-net
     volumes:
@@ -39,13 +39,13 @@ services:
       - ./data/egress-audit:/app/data/egress-audit
     environment:
       SANTA_RUNNER_TOKEN: ${SANTA_RUNNER_TOKEN:?Please set SANTA_RUNNER_TOKEN in .env}
-      SANTA_WORKER_IMAGE: ${SANTA_WORKER_IMAGE:-artex-worker:local}
-      SANTA_EGRESS_PROXY_IMAGE: ${SANTA_EGRESS_PROXY_IMAGE:-artex-egress-proxy:local}
+      SANTA_WORKER_IMAGE: ${SANTA_WORKER_IMAGE:-saintnick-worker:local}
+      SANTA_EGRESS_PROXY_IMAGE: ${SANTA_EGRESS_PROXY_IMAGE:-saintnick-egress-proxy:local}
       SANTA_WORKSPACE_ROOT: /app/data/tasks
       SANTA_HOST_WORKSPACE_ROOT: ${SANTA_HOST_WORKSPACE_ROOT:-./data/tasks}
       SANTA_AUDIT_ROOT: /app/data/egress-audit
       SANTA_HOST_AUDIT_ROOT: ${SANTA_HOST_AUDIT_ROOT:-./data/egress-audit}
-      SANTA_TASK_NET_PREFIX: ${SANTA_TASK_NET_PREFIX:-artex-task-}
+      SANTA_TASK_NET_PREFIX: ${SANTA_TASK_NET_PREFIX:-saintnick-task-}
       SANTA_EGRESS_NET: ${SANTA_EGRESS_NET:-egress-net}
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS -H \"Authorization: Bearer $$SANTA_RUNNER_TOKEN\" http://127.0.0.1:8789/v1/health"]
@@ -54,18 +54,18 @@ services:
       retries: 10
     restart: unless-stopped
 
-  artex-worker:
+  saintnick-worker:
     build:
       context: .
       dockerfile: Dockerfile.worker
-    image: artex-worker:local
+    image: saintnick-worker:local
     profiles: ["build-only"]
 
-  artex-egress-proxy:
+  saintnick-egress-proxy:
     build:
       context: .
       dockerfile: Dockerfile.egress-proxy
-    image: artex-egress-proxy:local
+    image: saintnick-egress-proxy:local
     profiles: ["build-only"]
 
 networks:
