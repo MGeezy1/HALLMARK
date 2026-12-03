@@ -12,7 +12,7 @@ and every finding stays bound to the assets and HTTP traffic that prove it.
 
 [![Release](https://img.shields.io/github/v/release/OBLIVION-EDGE-VR-LLC/christmas?label=release&color=c1121f)](https://github.com/OBLIVION-EDGE-VR-LLC/christmas/releases)
 [![License](https://img.shields.io/github/license/OBLIVION-EDGE-VR-LLC/christmas?color=c1121f)](LICENSE)
-[![CI](https://github.com/OBLIVION-EDGE-VR-LLC/christmas/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/OBLIVION-EDGE-VR-LLC/christmas/actions/workflows/ci.yml)
+[![CI](https://github.com/OBLIVION-EDGE-VR-LLC/christmas/actions/workflows/ci.yml/badge.svg?branch=saint-nick-rebrand)](https://github.com/OBLIVION-EDGE-VR-LLC/christmas/actions/workflows/ci.yml)
 [![Go](https://img.shields.io/github/go-mod/go-version/OBLIVION-EDGE-VR-LLC/christmas?color=c1121f)](go.mod)
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
 
@@ -57,7 +57,7 @@ justify it, and every autonomous action passes through scope rules, approval gat
 ## Quick start
 
 ```bash
-git clone https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+git clone -b saint-nick-rebrand https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
 cd saint-nick
 cp .env.example .env            # set POSTGRES_PASSWORD — no LLM key needed
 docker compose up -d --build    # app + PostgreSQL + the bundled offline Ollama
@@ -365,7 +365,7 @@ worker remains confined to the intent it claimed.
 ### Option 1: one-click install script (recommended)
 
 ```bash
-git clone https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+git clone -b saint-nick-rebrand https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
 cd saint-nick
 ./install.sh
 ```
@@ -386,7 +386,7 @@ first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 Build from a checkout with Docker Compose:
 
 ```bash
-git clone https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+git clone -b saint-nick-rebrand https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
 cd saint-nick
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
 docker compose up -d --build
