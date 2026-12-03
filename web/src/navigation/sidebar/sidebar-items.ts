@@ -68,7 +68,7 @@ export interface NavGroup {
 export const sidebarItems: NavGroup[] = [
   {
     id: 1,
-    label: t("Functions"),
+    label: t("Workshop"),
     items: [
       { id: "dashboard", title: t("Dashboard"), url: "/dashboard", icon: LayoutDashboard },
       { id: "chat", title: t("Chat"), url: "/chat", icon: MessageSquare },
@@ -85,7 +85,7 @@ export const sidebarItems: NavGroup[] = [
   },
   {
     id: 2,
-    label: t("System"),
+    label: t("North Pole"),
     items: [
       { id: "llm", title: t("LLM"), url: "/system/llm", icon: Brain },
       { id: "agents", title: t("Agent"), url: "/system/agents", icon: Bot },
