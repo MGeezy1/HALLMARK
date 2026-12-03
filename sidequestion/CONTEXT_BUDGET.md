@@ -15,7 +15,7 @@ ARTEX borrows the independent output budget, recent content plus rolling summary
 ## Request Budget and Execution
 
 - Messages use norma's per-content-block UTF-8 byte estimate with a 4/3 margin; system prompts, tool schemas, and message framing overhead are also counted. The estimate is not the model's exact token count.
-- Side output defaults to at most 8192 tokens and never exceeds the output cap already set in the main configuration. The service environment variable `ARTEX_BTW_MAX_OUTPUT_TOKENS` can set a cap of 256–32768; it does not modify the product default model or main-task parameters.
+- Side output defaults to at most 8192 tokens and never exceeds the output cap already set in the main configuration. The service environment variable `SANTA_BTW_MAX_OUTPUT_TOKENS` can set a cap of 256–32768; it does not modify the product default model or main-task parameters.
 - The input budget is the context window minus the output cap and a safety margin; unknown windows use the platform default of 200K. The safety margin is 5% of the window, with a minimum of 128 and a maximum of 8192 tokens.
 - Successful Q&A exchanges load in ascending ordinal order, at most 20 per batch. At most 20 exchanges are kept verbatim, with a token budget of at most 1/4 of the input budget and no more than 16K.
 - Overflow exchanges are folded into a rolling summary. The summary carries historical provenance and context time; historical assistant answers are not equivalent to new tool evidence, and the latest main snapshot takes precedence in case of conflict.

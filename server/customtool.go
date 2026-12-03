@@ -551,7 +551,7 @@ func (s *Server) runCommandTool(ctx context.Context, key string, execRaw json.Ra
 		}
 		sresp, serr := agent.ExecInSandbox(ctx, []string{"bash", "-c", cmd}, workDir, spec.TimeoutMs, env)
 		if serr != nil {
-			res = actool.Errorf(fmt.Sprintf("sandbox command tool failed (ARTEX_SANDBOX=required, no local fallback): %v", serr))
+			res = actool.Errorf(fmt.Sprintf("sandbox command tool failed (SANTA_SANDBOX=required, no local fallback): %v", serr))
 		} else {
 			out := sresp.Stdout
 			if sresp.Stderr != "" {
@@ -610,7 +610,7 @@ func (s *Server) runScriptTool(ctx context.Context, key string, execRaw json.Raw
 		// to block symlink escape) so large scripts/params never hit argv E2BIG.
 		sresp, serr := execScriptInSandbox(ctx, key, spec.Code, rawParams, workDir, spec.TimeoutMs, sessionEnv)
 		if serr != nil {
-			err = fmt.Errorf("sandbox script tool failed (ARTEX_SANDBOX=required, no local fallback): %w", serr)
+			err = fmt.Errorf("sandbox script tool failed (SANTA_SANDBOX=required, no local fallback): %w", serr)
 		} else {
 			body = sresp.Stdout
 			if sresp.Stderr != "" {
@@ -698,7 +698,7 @@ func (s *Server) runHTTPTool(ctx context.Context, key string, execRaw json.RawMe
 	if strings.TrimSpace(rawURL) == "" {
 		return actool.Errorf("http url is empty"), nil
 	}
-	// ARTEX_SANDBOX=required: the request leaves from the panel process, not from
+	// SANTA_SANDBOX=required: the request leaves from the panel process, not from
 	// the task's worker container and its egress proxy. The task's egress policy,
 	// the one WebFetch enforces, applies here to the URL, to every redirect hop
 	// and to every connection (see sandboxHTTPTransport); a refusal is final,

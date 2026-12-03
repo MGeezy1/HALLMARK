@@ -54,7 +54,7 @@ type Server struct {
 	skillDir string // root directory for skill subdirectories
 	jwtKey   []byte // HS256 signing key loaded from / generated into keyDir/jwt.key
 
-	scrubSecrets bool // drop ARTEX_PG_DSN and the API keys from the environment once read (binary only)
+	scrubSecrets bool // drop SANTA_PG_DSN and the API keys from the environment once read (binary only)
 
 	execPriv      ExecPrivilege // identity agent processes run under; zero keeps the server's own
 	isolation     IsolationStatus
@@ -84,7 +84,7 @@ type Server struct {
 
 	// Test-only seams for the model URL guard (pgListModels, testLLM). All remain zero/nil in
 	// production (strict public-only default; only exact host:port entries in
-	// ARTEX_LLM_PRIVATE_ENDPOINTS may resolve to private addresses).
+	// SANTA_LLM_PRIVATE_ENDPOINTS may resolve to private addresses).
 	allowLoopbackModels bool
 	modelLookupIP       func(ctx context.Context, host string) ([]netip.Addr, error)
 	modelDialContext    func(ctx context.Context, network, addr string) (net.Conn, error)
@@ -92,7 +92,7 @@ type Server struct {
 
 	loginLimit     *loginLimiter  // per-IP attempt limit on POST /api/auth/login
 	pwdLimit       *loginLimiter  // attempt limit on POST /api/auth/change-password (IP + session token)
-	trustedProxies []netip.Prefix // ARTEX_TRUSTED_PROXIES; see clientIP
+	trustedProxies []netip.Prefix // SANTA_TRUSTED_PROXIES; see clientIP
 
 	// concMu serializes concurrency-cap decisions (admission + reconcile) so a
 	// scheduler tick and an HTTP settings change / task creation can't both count
@@ -1098,7 +1098,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("DELETE /api/traffic/rewrite-rules/{id}", s.rewriteDeleteRule)
 	mux.HandleFunc("POST /api/traffic/rewrite-rules/{id}/toggle", s.rewriteToggleRule)
 
-	// capture-proxy constrained Go tampering hooks (P4.2, operator-only, opt-in via ARTEX_TAMPER_HOOKS_ENABLED)
+	// capture-proxy constrained Go tampering hooks (P4.2, operator-only, opt-in via SANTA_TAMPER_HOOKS_ENABLED)
 	mux.HandleFunc("GET /api/traffic/hooks", s.tamperListHooks)
 	mux.HandleFunc("POST /api/traffic/hooks", s.tamperCreateHook)
 	mux.HandleFunc("PUT /api/traffic/hooks/{id}", s.tamperUpdateHook)
@@ -1163,7 +1163,7 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 	if s.isolation.Mode != "" {
 		out["isolation"] = s.isolation
 	}
-	// Opt-in only (ARTEX_UPDATE_CHECK); off, this returns "" without any request.
+	// Opt-in only (SANTA_UPDATE_CHECK); off, this returns "" without any request.
 	if latest := updates.newerVersion(r.Context(), time.Now(), BuildVersion); latest != "" {
 		out["latest_version"] = latest
 	}
@@ -1781,7 +1781,7 @@ func (s *Server) testLLM(w http.ResponseWriter, r *http.Request) {
 	// The test sends a real request to the base URL and proxy the form names and
 	// returns the reply or the error text. Same guard as POST /api/llm/models:
 	// both URLs are validated before anything is sent (only public addresses,
-	// or an exact host:port listed in ARTEX_LLM_PRIVATE_ENDPOINTS), and every
+	// or an exact host:port listed in SANTA_LLM_PRIVATE_ENDPOINTS), and every
 	// connection and redirect goes through it, so the button cannot reach
 	// loopback, private or instance-metadata addresses.
 	guard := newModelURLGuard(s)
@@ -4065,7 +4065,7 @@ func (s *Server) settingsPayload() map[string]any {
 		// Render limits of IM messages; 0 = no truncation.
 		"notify_summary_max_runes": limits.SummaryRunes,
 		"notify_assets_max_shown":  limits.AssetsShown,
-		// Effective target noise profile (off by default): the stored setting, else ARTEX_NOISE_PROFILE.
+		// Effective target noise profile (off by default): the stored setting, else SANTA_NOISE_PROFILE.
 		"noise_profile": egress.CurrentProfile().Name,
 	}
 }

@@ -47,7 +47,7 @@ DNS) until the guard restarts cleanly.
 - **IPv6 is not filtered.** The allowlist is IPv4-only (ipset `hash:ip`/`hash:net`).
   Keep the ARTEX network IPv4-only (do not set `enable_ipv6` on it) — then the
   container has no IPv6 address and the gap is latent. If you do enable IPv6, set
-  `ARTEX_SUBNET6` so `enforce` installs an `ip6tables` deny for it; the guard logs
+  `SANTA_SUBNET6` so `enforce` installs an `ip6tables` deny for it; the guard logs
   a warning when IPv6 is left unfiltered.
 - **Traffic to the host/gateway bypasses the filter.** Container→gateway traffic
   goes through the host `INPUT` chain, not `DOCKER-USER` (`FORWARD`), so a proxy

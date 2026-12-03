@@ -25,7 +25,7 @@ import (
 
 func TestValidateEnvRejectsForbiddenPatternsAndOversizedValues(t *testing.T) {
 	forbidden := []string{
-		"ARTEX_PG_DSN", "ARTEX_RUNNER_TOKEN", "artex_secret",
+		"SANTA_PG_DSN", "SANTA_RUNNER_TOKEN", "artex_secret",
 		"OPENAI_API_KEY", "JWT_KEY", "AUTH_TOKEN", "DB_PASSWORD", "CLIENT_SECRET",
 		"PGHOST", "PGPASSWORD", "PGUSER",
 		"AWS_ACCESS_KEY_ID", "GCP_PROJECT", "AZURE_CLIENT_ID",
@@ -207,7 +207,7 @@ func TestEgressPolicyAndProxyAllowDenyAndDNSPinning(t *testing.T) {
 		"192.168.1.1",
 		"evil.example",
 		"rebind.allowed.example", // DNS rebinding to IMDS denied!
-		"ipv6.allowed.example",   // IPv6 denied unless in ARTEX_SCOPE_CIDRS!
+		"ipv6.allowed.example",   // IPv6 denied unless in SANTA_SCOPE_CIDRS!
 	}
 	for _, h := range deniedHosts {
 		if _, err := polStrict.ResolveAndCheck(context.Background(), h); err == nil {
@@ -324,7 +324,7 @@ func TestComposeSandboxConfigBoundary(t *testing.T) {
 		t.Skip("docker CLI not available")
 	}
 	cmd := exec.Command("docker", "compose", "-f", "../docker-compose.yml", "-f", "../docker-compose.sandbox.yml", "config", "--format", "json")
-	cmd.Env = append(os.Environ(), "POSTGRES_PASSWORD=test", "ARTEX_RUNNER_TOKEN=testtoken")
+	cmd.Env = append(os.Environ(), "POSTGRES_PASSWORD=test", "SANTA_RUNNER_TOKEN=testtoken")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("docker compose config failed: %v\n%s", err, out)
@@ -353,8 +353,8 @@ func TestComposeSandboxConfigBoundary(t *testing.T) {
 			t.Fatalf("panel artex service must NEVER mount docker.sock: %+v", v)
 		}
 	}
-	if artexSvc.Environment["ARTEX_SANDBOX"] != "required" {
-		t.Fatalf("artex ARTEX_SANDBOX = %q, want required", artexSvc.Environment["ARTEX_SANDBOX"])
+	if artexSvc.Environment["SANTA_SANDBOX"] != "required" {
+		t.Fatalf("artex SANTA_SANDBOX = %q, want required", artexSvc.Environment["SANTA_SANDBOX"])
 	}
 	hasSock := false
 	for _, v := range runnerSvc.Volumes {

@@ -70,7 +70,7 @@ A future Loop C PR is acceptable only with:
 - `GET /api/tasks/{id}/outcome` (PR #102) records what a task produced and what
   it cost: findings by disposition and severity, retest verdicts, tokens, tool
   calls, skill misses, wall time.
-- `ARTEX_RSI_LESSONS=off|shadow|inject` (PR #104) extracts evidence-gated
+- `SANTA_RSI_LESSONS=off|shadow|inject` (PR #104) extracts evidence-gated
   lessons from terminal tasks and, in `inject` mode, appends a code-owned
   data-not-instructions block after the planner and worker system prompts.
   Status stays `candidate`.

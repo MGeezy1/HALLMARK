@@ -16,7 +16,7 @@ import (
 	"github.com/Autumn-27/artex/egress"
 )
 
-const transparentRedirectChildEnv = "ARTEX_TRANSPARENT_REDIRECT_CHILD"
+const transparentRedirectChildEnv = "SANTA_TRANSPARENT_REDIRECT_CHILD"
 
 // TestTransparentTCPLinuxRealIptablesRedirect exercises real Linux kernel
 // iptables REDIRECT + getsockopt(SOL_IP, SO_ORIGINAL_DST) inside an isolated

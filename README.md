@@ -251,12 +251,12 @@ worker remains confined to the intent it claimed.
   </details>
 - **Opt-in shared browser with live view and take-over** (Function → Browser): disabled by default
   (each agent run launches its own private headless browser). Opt in with `-shared-browser` or
-  `ARTEX_SHARED_BROWSER=true` to view the browser live and intervene on CAPTCHAs, email/SMS codes, 2FA,
+  `SANTA_SHARED_BROWSER=true` to view the browser live and intervene on CAPTCHAs, email/SMS codes, 2FA,
   or logins. No anti-bot stealth flags (`AutomationControlled` or `HeadlessChrome` user-agent rewriting)
   are applied: when a human verification challenge appears, acting tools are refused and the agent hands
   off via `ask_operator`; press **Take over**, complete it in the view, and **Hand back** so the agent
   continues in the same tab (an idle operator lock or `ask_operator` hold expires automatically after
-  `-shared-browser-lock-timeout` / `ARTEX_SHARED_BROWSER_LOCK_TIMEOUT`, default `15m`). Profiles are
+  `-shared-browser-lock-timeout` / `SANTA_SHARED_BROWSER_LOCK_TIMEOUT`, default `15m`). Profiles are
   isolated per task or chat session under `<data>/browser-profiles/<scope>`, CDP is isolated over
   `--remote-debugging-pipe` (Unix) behind a per-run token-authenticated server proxy so agent `Bash`
   cannot drive Chromium directly, and traffic capture trusts only ARTEX's recording CA SPKI pin rather
@@ -290,8 +290,8 @@ worker remains confined to the intent it claimed.
 - **Scope and target gate**: scope rows define the coverage denominator; assets outside the
   declared scope are not explored. The target gate (off by default, API-only) can refuse
   destinations that were not approved.
-- **Budgets**: `ARTEX_TASK_BUDGET_TOKENS` / `ARTEX_TASK_BUDGET_TURNS` cap a whole task (planner and
-  workers); `ARTEX_INTENT_BUDGET_TOKENS` / `ARTEX_INTENT_BUDGET_TURNS` cap one worker run. Near the
+- **Budgets**: `SANTA_TASK_BUDGET_TOKENS` / `SANTA_TASK_BUDGET_TURNS` cap a whole task (planner and
+  workers); `SANTA_INTENT_BUDGET_TOKENS` / `SANTA_INTENT_BUDGET_TURNS` cap one worker run. Near the
   limit the task enters a forced wrap-up; a worker is not started when the remaining budget cannot
   cover it. A normal planner round is only started when the remaining budget covers the planner
   estimate and the next worker; past the task budget plus the reserve the final goal judgment is
@@ -300,12 +300,12 @@ worker remains confined to the intent it claimed.
   the wrap-up reserve only has that reserve left, so the revived run wraps up instead of starting
   another worker. The per-worker cost estimate starts again from the defaults (50,000 tokens and
   10 turns) until a worker finishes in this process.
-- **Noise governor**: `ARTEX_NOISE_PROFILE=quiet|balanced|aggressive` paces requests ARTEX sends to
+- **Noise governor**: `SANTA_NOISE_PROFILE=quiet|balanced|aggressive` paces requests ARTEX sends to
   targets (per-host rate, burst, in-flight limit, jitter, backoff on 429/503, short GET caching).
   With a profile set, agents also receive low-and-slow flags for the installed scanners.
 - **Untrusted-output boundary (on by default)**: tool results are framed between nonce-tagged
   markers so the model treats them as data, not instructions. Disable with
-  `ARTEX_UNTRUSTED_BOUNDARY=0`.
+  `SANTA_UNTRUSTED_BOUNDARY=0`.
 
 ### Assets and coverage
 
@@ -368,7 +368,7 @@ Open **http://localhost:8787**; `/setup` asks for the one-time setup token print
 (`docker compose logs artex | grep "Setup token"`).
 
 The UI listens on `127.0.0.1` by default. To reach it from another machine (or from Windows when
-ARTEX runs inside WSL), set `ARTEX_BIND_ADDR=0.0.0.0` in `.env` (the setup token still protects the
+ARTEX runs inside WSL), set `SANTA_BIND_ADDR=0.0.0.0` in `.env` (the setup token still protects the
 first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 
 ### Option 2: Docker (Compose checkout build or prebuilt GHCR image)
@@ -399,7 +399,7 @@ fails the job otherwise.
 
 Once the image is published, the standalone container requires an existing PostgreSQL database
 reachable from the container.
-Set the `ARTEX_PG_*` variables below. The example uses Docker Desktop's
+Set the `SANTA_PG_*` variables below. The example uses Docker Desktop's
 `host.docker.internal` to reach PostgreSQL on the host. On native Linux Docker Engine, add
 `--add-host=host.docker.internal:host-gateway` to `docker run` for a host database, or use
 the reachable hostname of your database server.
@@ -412,13 +412,13 @@ docker run -d --name artex \
   --security-opt no-new-privileges:true \
   -p 127.0.0.1:8787:8787 \
   -p 127.0.0.1:8788:8788 \
-  -e ARTEX_PG_HOST=host.docker.internal \
-  -e ARTEX_PG_PORT=5432 \
-  -e ARTEX_PG_USER=artex \
-  -e ARTEX_PG_PASSWORD='yourpass' \
-  -e ARTEX_PG_DBNAME=artex \
-  -e ARTEX_PG_SSLMODE=disable \
-  -e ARTEX_JWT_KEY_DIR=/app/keys \
+  -e SANTA_PG_HOST=host.docker.internal \
+  -e SANTA_PG_PORT=5432 \
+  -e SANTA_PG_USER=artex \
+  -e SANTA_PG_PASSWORD='yourpass' \
+  -e SANTA_PG_DBNAME=artex \
+  -e SANTA_PG_SSLMODE=disable \
+  -e SANTA_JWT_KEY_DIR=/app/keys \
   -v "$PWD/data:/app/data" \
   -v "$PWD/keys:/app/keys" \
   ghcr.io/baarai/artex:latest
@@ -428,7 +428,7 @@ docker run -d --name artex \
 In `docker-compose.yml` and `docker-compose.ghcr.yml`, `POSTGRES_PASSWORD` is passed to ARTEX as
 its own variable. The server percent-encodes it into the connection URL, so a password may contain
 `/`, `?`, `%`, `@`, `:` or spaces. In `.env`, quote a value that contains `#`, and write `$$` for a
-literal `$`. The `ARTEX_PG_*` variables take the password raw; quote it in a shell.
+literal `$`. The `SANTA_PG_*` variables take the password raw; quote it in a shell.
 
 The image includes a scanner toolchain (`nmap`, `nuclei`, `httpx`, `katana`, `ffuf`, `dalfox`,
 `sqlmap`, `ripgrep`, `curl`, `npm`, …) and built-in `/app/skills`. The GHCR Compose file below
@@ -458,7 +458,7 @@ docker compose -f docker-compose.ghcr.yml pull
 docker compose -f docker-compose.ghcr.yml up -d
 ```
 
-Pin a version with `ARTEX_IMAGE_TAG=v0.7.1` in `.env` (or `0.7.1`); unset uses `latest`. To use
+Pin a version with `SANTA_IMAGE_TAG=v0.7.1` in `.env` (or `0.7.1`); unset uses `latest`. To use
 custom skills, copy them into a host directory and add `- ./skills:/app/skills` to the `artex`
 volumes, which overrides the built-in `/app/skills`.
 
@@ -480,7 +480,7 @@ permission hardening takes effect, so isolation stays **enabled** (no `-dev-inse
 
 If you are migrating an **existing bind-mount deployment** whose Postgres database already holds
 encrypted secrets, seed the named `keys` and `data` volumes **before the first `up`** (or set
-`ARTEX_SECRET_KEY`), otherwise ARTEX will refuse to start against a database with sealed secrets and
+`SANTA_SECRET_KEY`), otherwise ARTEX will refuse to start against a database with sealed secrets and
 an empty `keys` volume:
 
 ```bash
@@ -533,7 +533,7 @@ docker compose -f docker-compose.yml -f docker-compose.ghidra.yml up -d
 The opt-in overlay starts the digest-pinned `ghidra-headless-rest` image on an isolated
 `internal: true` Compose network (no host port, no outbound egress, `read_only`, `cap_drop: ALL`,
 `no-new-privileges`, `pids_limit`/`mem_limit`/`cpus`) and attaches `artex` to both `default` and
-`ghidra-internal` (`ARTEX_GHIDRA_URL=http://ghidra:9090`). Without the overlay nothing changes and
+`ghidra-internal` (`SANTA_GHIDRA_URL=http://ghidra:9090`). Without the overlay nothing changes and
 the tools report that the service is not configured. See [`docs/ghidra.md`](docs/ghidra.md) for the
 trust boundary, tool list, resource use and troubleshooting.
 
@@ -584,7 +584,7 @@ amd64/arm64, macOS amd64/arm64 and Windows amd64 by default:
 ./build.sh --release
 # output: dist/artex-<version>-*.zip
 
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+SANTA_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 ./build.sh --target linux/amd64 --upx
 ```
 
@@ -596,7 +596,7 @@ runtime supports it.
 
 ## Configuration
 
-**Database** (`config.json`, `ARTEX_PG_DSN`, or `ARTEX_PG_*` environment variables — see [External PostgreSQL](#external-postgresql)):
+**Database** (`config.json`, `SANTA_PG_DSN`, or `SANTA_PG_*` environment variables — see [External PostgreSQL](#external-postgresql)):
 
 ```json
 {
@@ -611,8 +611,8 @@ runtime supports it.
 **LLM**: `export ANTHROPIC_API_KEY=sk-...` (or `OPENAI_API_KEY`), or configure it in the UI's
 "LLM Configuration" page, which can also add a local Ollama server as a keyless provider (format
 "Ollama", default base URL `http://127.0.0.1:11434/v1`). Optional:
-`ARTEX_LLM_PROVIDER` (`anthropic | openai | openai-responses | ollama | bedrock-gateway`), `ARTEX_LLM_MODEL`,
-`ARTEX_LLM_BASE_URL`, `ARTEX_LLM_PROXY`. The model list and the connection test only reach public addresses; to test a local server, add its exact `host:port` to `ARTEX_LLM_PRIVATE_ENDPOINTS` (comma-separated, for example `host.docker.internal:11434`).
+`SANTA_LLM_PROVIDER` (`anthropic | openai | openai-responses | ollama | bedrock-gateway`), `SANTA_LLM_MODEL`,
+`SANTA_LLM_BASE_URL`, `SANTA_LLM_PROXY`. The model list and the connection test only reach public addresses; to test a local server, add its exact `host:port` to `SANTA_LLM_PRIVATE_ENDPOINTS` (comma-separated, for example `host.docker.internal:11434`).
 
 **Base URL gotcha**: for the Anthropic format, enter the host **without** `/v1` (for example
 `https://api.anthropic.com`); ARTEX appends `/v1/messages`. OpenAI-format providers append
@@ -647,11 +647,11 @@ gateway URL requires re-entering the token, so saved credentials cannot be sent
 to a different host by changing the URL. This format is for bearer-authenticated
 gateways; direct AWS Bedrock with SigV4 credentials is not supported.
 
-For environment-based setup, set `ARTEX_LLM_PROVIDER=bedrock-gateway`,
-`ARTEX_LLM_BASE_URL`, `ARTEX_LLM_MODEL`, and `ARTEX_LLM_API_KEY`. Optional
-`ARTEX_LLM_CUSTOM_HEADERS` uses the same newline-separated `Name: Value` format.
+For environment-based setup, set `SANTA_LLM_PROVIDER=bedrock-gateway`,
+`SANTA_LLM_BASE_URL`, `SANTA_LLM_MODEL`, and `SANTA_LLM_API_KEY`. Optional
+`SANTA_LLM_CUSTOM_HEADERS` uses the same newline-separated `Name: Value` format.
 
-**Task archive storage**: local disk by default. Set `ARTEX_ARCHIVE_STORAGE=s3` to
+**Task archive storage**: local disk by default. Set `SANTA_ARCHIVE_STORAGE=s3` to
 store cold task packages in an S3-compatible bucket and release their local
 package space after verification. Existing local archives remain usable. See
 [Task archive storage](docs/task-archive-storage.md) for configuration, permissions,
@@ -661,16 +661,16 @@ integrity checks, temporary disk requirements and recovery.
 
 **Untrusted-output boundary (on by default)**: tool results for the worker, planner, chat and main
 agent are framed between nonce-tagged markers so the model treats them as data, not instructions.
-Unset or empty, the boundary is on; set `ARTEX_UNTRUSTED_BOUNDARY=0` (or `false` / `off` / `no`) to
+Unset or empty, the boundary is on; set `SANTA_UNTRUSTED_BOUNDARY=0` (or `false` / `off` / `no`) to
 disable it. Cost: about 154 bytes per tool result plus one system note.
 
-**Noise profile (off by default)**: `ARTEX_NOISE_PROFILE` paces the requests ARTEX sends to targets
+**Noise profile (off by default)**: `SANTA_NOISE_PROFILE` paces the requests ARTEX sends to targets
 (WebFetch, HTTP custom tools, the enrich probe). Unset or `off` keeps today's behaviour: no limit,
 no cache. `quiet` = 2 req/s per host (burst 4, 1 in flight), `balanced` = 5 req/s (burst 10, 2 in
 flight), `aggressive` = 20 req/s (burst 40, 4 in flight). A profile adds jitter, backs off on
 429/503 (honours `Retry-After`, bounded retries, GET/HEAD/OPTIONS only), deduplicates identical
 in-flight GETs and caches them briefly (60/30/10 s; never POST/PUT/PATCH/DELETE), and logs a
-per-host noise line each minute. `ARTEX_TARGET_USER_AGENT` sets a User-Agent on target requests
+per-host noise line each minute. `SANTA_TARGET_USER_AGENT` sets a User-Agent on target requests
 that carry none. With traffic capture on, Bash commands that use the proxy (curl, wget,
 python-requests) are paced too, per host by the same rate and jitter, and counted in the same
 per-host lines. The in-flight caps, retries and cache apply only to ARTEX's own requests. This is
@@ -679,11 +679,11 @@ command that bypasses the proxy (`--noproxy`, a removed proxy variable). With ca
 nothing launched from Bash is paced. The low-and-slow prompt block supplies the rate flags in
 every case.
 The **Target noise** card in System settings sets the profile at runtime (no restart) and shows the
-per-host counters; once saved, that setting takes precedence over `ARTEX_NOISE_PROFILE`.
+per-host counters; once saved, that setting takes precedence over `SANTA_NOISE_PROFILE`.
 
 **DNS enrichment egress (own boundary)**: the async enrichment engine queries DNS directly, not
 through the recording proxy, so a configured HTTP proxy neither carries nor hides those lookups.
-`ARTEX_DNS_RESOLVERS` selects the resolvers: unset uses the deployment's `/etc/resolv.conf`,
+`SANTA_DNS_RESOLVERS` selects the resolvers: unset uses the deployment's `/etc/resolv.conf`,
 `off` disables DNS enrichment, and a comma-separated list of `IP`, `IP:port` or `host:port`
 entries restricts it to those resolvers. Without a usable resolver, enrichment stays disabled
 instead of falling back to a public resolver.
@@ -697,9 +697,9 @@ main agent and chat agents receive a code-owned prompt block with the profile's 
 exact rate/delay flags for the installed scanners. It tells them to test one host at a time, back
 off on 429/503 and never raise the rate to meet a deadline.
 
-**Run budgets (off by default)**: `ARTEX_TASK_BUDGET_TOKENS` / `ARTEX_TASK_BUDGET_TURNS` cap a
-task's total spend (planner rounds and workers); `ARTEX_INTENT_BUDGET_TOKENS` /
-`ARTEX_INTENT_BUDGET_TURNS` cap one worker run. Unset or `0` means unlimited. A worker is not
+**Run budgets (off by default)**: `SANTA_TASK_BUDGET_TOKENS` / `SANTA_TASK_BUDGET_TURNS` cap a
+task's total spend (planner rounds and workers); `SANTA_INTENT_BUDGET_TOKENS` /
+`SANTA_INTENT_BUDGET_TURNS` cap one worker run. Unset or `0` means unlimited. A worker is not
 started when the remaining task budget cannot cover its estimated cost (the average of finished
 workers, else 50,000 tokens and 10 turns). Near the wrap-up reserve (the larger of 5% and 20,000
 tokens, and 2 turns) the task enters a forced wrap-up: the planner writes a summary and final goal
@@ -731,19 +731,19 @@ environment variables and restart the server to point at another instance.
 
 Configure the connection with either a full connection string or individual parts:
 
-- **`ARTEX_PG_DSN`**: full PostgreSQL connection URL (for example
+- **`SANTA_PG_DSN`**: full PostgreSQL connection URL (for example
   `postgres://artex:pass@db.example.internal:5432/artex?sslmode=require`). When set, it takes
-  precedence over the `ARTEX_PG_*` variables and you are responsible for percent-encoding any
+  precedence over the `SANTA_PG_*` variables and you are responsible for percent-encoding any
   URL-special characters in the username or password.
-- **`ARTEX_PG_*` parts** (recommended when passwords contain `/`, `?`, `%`, `@`, `:`, or spaces —
-  ARTEX percent-encodes the user and password and removes `ARTEX_PG_PASSWORD` from the environment
+- **`SANTA_PG_*` parts** (recommended when passwords contain `/`, `?`, `%`, `@`, `:`, or spaces —
+  ARTEX percent-encodes the user and password and removes `SANTA_PG_PASSWORD` from the environment
   at startup):
-  - `ARTEX_PG_HOST` — PostgreSQL host
-  - `ARTEX_PG_PORT` — PostgreSQL port (default `5432`)
-  - `ARTEX_PG_USER` — database user
-  - `ARTEX_PG_PASSWORD` — database password (raw, not URL-encoded)
-  - `ARTEX_PG_DBNAME` — database name
-  - `ARTEX_PG_SSLMODE` — TLS mode (`disable`, `require`, `verify-ca`, `verify-full`)
+  - `SANTA_PG_HOST` — PostgreSQL host
+  - `SANTA_PG_PORT` — PostgreSQL port (default `5432`)
+  - `SANTA_PG_USER` — database user
+  - `SANTA_PG_PASSWORD` — database password (raw, not URL-encoded)
+  - `SANTA_PG_DBNAME` — database name
+  - `SANTA_PG_SSLMODE` — TLS mode (`disable`, `require`, `verify-ca`, `verify-full`)
 
 #### Compose without the bundled `postgres` service
 
@@ -759,17 +759,17 @@ services:
       - "no-new-privileges:true"
     environment:
       # Option A: individual parts (recommended; percent-encodes special characters)
-      ARTEX_PG_HOST: ${ARTEX_PG_HOST:?Set ARTEX_PG_HOST in .env}
-      ARTEX_PG_PORT: ${ARTEX_PG_PORT:-5432}
-      ARTEX_PG_USER: ${ARTEX_PG_USER:-artex}
-      ARTEX_PG_PASSWORD: ${ARTEX_PG_PASSWORD:?Set ARTEX_PG_PASSWORD in .env}
-      ARTEX_PG_DBNAME: ${ARTEX_PG_DBNAME:-artex}
-      ARTEX_PG_SSLMODE: ${ARTEX_PG_SSLMODE:-require}
-      # Option B: full DSN (overrides ARTEX_PG_* when set)
-      # ARTEX_PG_DSN: ${ARTEX_PG_DSN}
-      ARTEX_JWT_KEY_DIR: /app/keys
+      SANTA_PG_HOST: ${SANTA_PG_HOST:?Set SANTA_PG_HOST in .env}
+      SANTA_PG_PORT: ${SANTA_PG_PORT:-5432}
+      SANTA_PG_USER: ${SANTA_PG_USER:-artex}
+      SANTA_PG_PASSWORD: ${SANTA_PG_PASSWORD:?Set SANTA_PG_PASSWORD in .env}
+      SANTA_PG_DBNAME: ${SANTA_PG_DBNAME:-artex}
+      SANTA_PG_SSLMODE: ${SANTA_PG_SSLMODE:-require}
+      # Option B: full DSN (overrides SANTA_PG_* when set)
+      # SANTA_PG_DSN: ${SANTA_PG_DSN}
+      SANTA_JWT_KEY_DIR: /app/keys
     ports:
-      - "${ARTEX_BIND_ADDR:-127.0.0.1}:8787:8787"
+      - "${SANTA_BIND_ADDR:-127.0.0.1}:8787:8787"
       - "127.0.0.1:8788:8788"
     volumes:
       - ./data:/app/data
@@ -783,7 +783,7 @@ Moving PostgreSQL to an external host does **not** move the runtime `data/` dire
 disk. `data/` still stores spilled HTTP/TCP traffic blobs (`data/traffic/_blobs`), LLM
 transcripts, task working files, and local task archives, so heavy workloads can still fill the
 host disk if `data/` is on a small volume. Mount `data/` on a suitably sized volume, and consider
-setting `ARTEX_ARCHIVE_STORAGE=s3` (see [Task archive storage](docs/task-archive-storage.md)) to
+setting `SANTA_ARCHIVE_STORAGE=s3` (see [Task archive storage](docs/task-archive-storage.md)) to
 offload cold task archives to object storage.
 
 ### Reverse proxy deployment (HTTPS / exposing only 443)
@@ -836,15 +836,15 @@ server {
 **Login rate limit behind a proxy**: login allows 10 attempts per minute per client IP. Behind a
 proxy every request comes from the proxy's address, so without further setup all users share one
 budget and an attacker who fails 10 logins blocks everyone, admin included, for up to 15 minutes.
-Keep the `X-Forwarded-For` line and set `ARTEX_TRUSTED_PROXIES` (comma-separated CIDRs, empty by
+Keep the `X-Forwarded-For` line and set `SANTA_TRUSTED_PROXIES` (comma-separated CIDRs, empty by
 default) to the address ARTEX sees the proxy connect from:
 
 - **nginx and ARTEX both on the host** (binary, `./start.sh`): the peer is `127.0.0.1`; start ARTEX
-  with `ARTEX_TRUSTED_PROXIES=127.0.0.1/32`.
+  with `SANTA_TRUSTED_PROXIES=127.0.0.1/32`.
 - **nginx on the host, ARTEX in Docker** (`docker-compose.yml`): the connection reaches the
   container from the Docker bridge gateway (a `172.x` address), not from `127.0.0.1`. Find it with
   `docker network inspect artex_default --format '{{(index .IPAM.Config 0).Gateway}}'` (the network
-  is `<project directory>_default`), put `ARTEX_TRUSTED_PROXIES=<gateway>/32` in `.env`, then
+  is `<project directory>_default`), put `SANTA_TRUSTED_PROXIES=<gateway>/32` in `.env`, then
   `docker compose up -d`.
 
 For a peer in that list, ARTEX reads `X-Forwarded-For` from the right and takes the first address
@@ -856,7 +856,7 @@ referrer policy and a `frame-ancestors 'self'` CSP; console documents additional
 `Permissions-Policy` and COOP/CORP. `Strict-Transport-Security` is sent only when the request is
 known to be HTTPS: directly over TLS, or via `X-Forwarded-Proto: https` from a trusted proxy. The
 same list above enables it, so with nginx in front, the 443 server answers with HSTS after you set
-`ARTEX_TRUSTED_PROXIES`.
+`SANTA_TRUSTED_PROXIES`.
 
 > Only when SSE needs a different origin from the page (e.g. a dedicated subdomain) should you set
 > `NEXT_PUBLIC_SSE_BASE` **at build time** (it is baked into the static bundle during `next build`;
@@ -923,7 +923,7 @@ capture-proxy rewrite rules) are
 encrypted in the database with the key in `keys/secret.key` (generated at first start, mode 0600,
 next to `jwt.key`). **A database backup without that key cannot restore those secrets**: back up
 `keys/` with the dump, separately. Deployments without a persistent disk set
-`ARTEX_SECRET_KEY` (32 bytes, base64 or hex, e.g. `openssl rand -base64 32`). ARTEX refuses to start
+`SANTA_SECRET_KEY` (32 bytes, base64 or hex, e.g. `openssl rand -base64 32`). ARTEX refuses to start
 when the database holds encrypted secrets and no key is available.
 
 Daily cron example (03:20, operator crontab):
@@ -952,7 +952,7 @@ Daily cron example (03:20, operator crontab):
 > volume (`docker volume rm <project>_skills`, checking the project's volume name via `docker compose ... config --volumes` / `docker volume ls`) so the next start re-seeds built-in skills from the new
 > image (alternatively, bind-mount a host directory of custom skills).
 
-**Update banner (opt-in, off by default)**: start ARTEX with `ARTEX_UPDATE_CHECK=1` to ask the
+**Update banner (opt-in, off by default)**: start ARTEX with `SANTA_UPDATE_CHECK=1` to ask the
 public GitHub releases API for the latest tag, at most once per 24 hours (cached in memory; a
 failed check is not retried within that window). When the release is newer, the web UI shows a
 dismissible strip linking to Releases. The request sends only `User-Agent: artex-update-check`.
@@ -1120,11 +1120,11 @@ Operational security properties:
   the chat bot token,
   search keys, proxies, custom-tool execution specs, capture-proxy rewrite rules and traffic
   evidence snapshots are encrypted
-  with AES-256-GCM using `keys/secret.key` (or `ARTEX_SECRET_KEY`). ARTEX refuses to start when
+  with AES-256-GCM using `keys/secret.key` (or `SANTA_SECRET_KEY`). ARTEX refuses to start when
   encrypted data exists and no usable key is available.
 - **First-run claim**: `/setup` requires a one-time token printed at startup; the UI binds to
   `127.0.0.1` by default.
-- **Login protection**: 10 attempts per minute per client IP, with `ARTEX_TRUSTED_PROXIES` for
+- **Login protection**: 10 attempts per minute per client IP, with `SANTA_TRUSTED_PROXIES` for
   correct client attribution behind a reverse proxy.
 - **Untrusted tool output**: framed as data for every agent by default (prompt-injection boundary).
 - **Release integrity**: SHA-256 sums, CycloneDX SBOM and GitHub build provenance attestations for
@@ -1195,18 +1195,18 @@ contributors are not liable for any direct or indirect loss, data loss, system d
 dispute caused by the use of this tool (whether used properly or not). **Downloading, installing or
 using this project means you have read, understood and agreed to all of the above terms.**
 
-## Container Sandbox (`ARTEX_SANDBOX=required` default)
+## Container Sandbox (`SANTA_SANDBOX=required` default)
 
-> **Breaking change:** `ARTEX_SANDBOX` defaults to `required`. Agent commands
+> **Breaking change:** `SANTA_SANDBOX` defaults to `required`. Agent commands
 > (`Bash`, shell, custom command/script tools) execute inside disposable per-task
 > `artex-worker` containers via `artex-runner` rather than on the panel container.
 > If `artex-runner` is unavailable, ARTEX refuses to start tasks and pauses
 > running tasks with no local fallback. To explicitly opt out for local
-> development, set `ARTEX_SANDBOX=off` (logs a loud startup banner and writes
+> development, set `SANTA_SANDBOX=off` (logs a loud startup banner and writes
 > `sandbox=off` into each task's event log).
 
 The runner, worker and proxy services are part of `docker-compose.yml` and the
-GHCR compose file. `install.sh` and `update.sh` generate `ARTEX_RUNNER_TOKEN` and
+GHCR compose file. `install.sh` and `update.sh` generate `SANTA_RUNNER_TOKEN` and
 build the three images:
 
 ```bash
@@ -1217,7 +1217,7 @@ build the three images:
 Manual, from a source checkout:
 
 ```bash
-# Put ARTEX_RUNNER_TOKEN=$(openssl rand -hex 32) in .env once.
+# Put SANTA_RUNNER_TOKEN=$(openssl rand -hex 32) in .env once.
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d
@@ -1226,7 +1226,7 @@ docker compose up -d
 From the published images:
 
 ```bash
-# ARTEX_RUNNER_TOKEN must be set in .env.
+# SANTA_RUNNER_TOKEN must be set in .env.
 docker compose -f docker-compose.ghcr.yml --profile build-only pull
 docker compose -f docker-compose.ghcr.yml up -d
 ```

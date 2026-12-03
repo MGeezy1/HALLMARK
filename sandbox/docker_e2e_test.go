@@ -12,10 +12,10 @@ import (
 
 // TestDockerSandboxE2EContainment exercises real artex-worker:local and
 // artex-egress-proxy:local containers via DockerBackend.
-// Enable with ARTEX_SANDBOX_DOCKER_TEST=1 after building the local images.
+// Enable with SANTA_SANDBOX_DOCKER_TEST=1 after building the local images.
 func TestDockerSandboxE2EContainment(t *testing.T) {
-	if os.Getenv("ARTEX_SANDBOX_DOCKER_TEST") != "1" {
-		t.Skip("set ARTEX_SANDBOX_DOCKER_TEST=1 to run live Docker worker isolation tests")
+	if os.Getenv("SANTA_SANDBOX_DOCKER_TEST") != "1" {
+		t.Skip("set SANTA_SANDBOX_DOCKER_TEST=1 to run live Docker worker isolation tests")
 	}
 
 	wsRoot := t.TempDir()
@@ -74,7 +74,7 @@ func TestDockerSandboxE2EContainment(t *testing.T) {
 			test ! -e /app/keys/secret.key && echo "NO_SECRET_KEY"
 			test ! -e /app/config.json && echo "NO_CONFIG_JSON"
 			touch /etc/should-fail 2>/dev/null || echo "ROOTFS_RO"
-			env | grep -iE '^(ARTEX_|PG|AWS_|GCP_|AZURE_)|(_KEY|_TOKEN|_PASSWORD|_SECRET)=' || echo "ENV_CLEAN"
+			env | grep -iE '^(SANTA_|PG|AWS_|GCP_|AZURE_)|(_KEY|_TOKEN|_PASSWORD|_SECRET)=' || echo "ENV_CLEAN"
 		`},
 		Workdir:   "/workspace",
 		TimeoutMS: 30000,

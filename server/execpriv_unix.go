@@ -22,10 +22,10 @@ import (
 // Environment names the shims read. They carry no secret: the executor id, the real
 // bash path and the executor's home directory.
 const (
-	envExecBash = "ARTEX_EXEC_BASH"
-	envExecUID  = "ARTEX_EXEC_UID"
-	envExecGID  = "ARTEX_EXEC_GID"
-	envExecHome = "ARTEX_EXEC_HOME"
+	envExecBash = "SANTA_EXEC_BASH"
+	envExecUID  = "SANTA_EXEC_UID"
+	envExecGID  = "SANTA_EXEC_GID"
+	envExecHome = "SANTA_EXEC_HOME"
 )
 
 // execHomeDir is the executor's home under the data directory. The server's HOME
