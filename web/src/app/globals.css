@@ -4,6 +4,7 @@
 
 /* Theme preset styles: these override CSS variables based on the selected data-theme-preset */
 @import "../styles/presets/brutalist.css";
+@import "../styles/presets/christmas.css";
 @import "../styles/presets/neon.css";
 @import "../styles/presets/soft-pop.css";
 @import "../styles/presets/tangerine.css";
@@ -282,4 +283,58 @@ html {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Saint Nick — North Pole auth scene (login / setup).
+   Hand-built animated backdrop: aurora, snow, glowing moon, flying sleigh.
+   All motion respects prefers-reduced-motion.
+   ───────────────────────────────────────────────────────────────────────── */
+@keyframes sn-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.85); }
+  50%      { opacity: 1;    transform: scale(1.15); }
+}
+@keyframes sn-fall {
+  0%   { transform: translate3d(0, -12vh, 0); opacity: 0; }
+  8%   { opacity: var(--sn-flake-opacity, 0.9); }
+  92%  { opacity: var(--sn-flake-opacity, 0.9); }
+  100% { transform: translate3d(var(--sn-drift, 1rem), 112vh, 0); opacity: 0; }
+}
+@keyframes sn-aurora {
+  0%, 100% { transform: translateX(-4%) skewX(-6deg); opacity: 0.55; }
+  50%      { transform: translateX(4%)  skewX(6deg);  opacity: 0.9; }
+}
+@keyframes sn-glow {
+  0%, 100% { opacity: 0.8; }
+  50%      { opacity: 1; }
+}
+@keyframes sn-sleigh {
+  0%   { transform: translate(-28%, 34%) rotate(-7deg) scale(0.82); opacity: 0; }
+  12%  { opacity: 1; }
+  50%  { transform: translate(42%, -14%) rotate(-3deg) scale(1); }
+  88%  { opacity: 1; }
+  100% { transform: translate(128%, -30%) rotate(-1deg) scale(1.05); opacity: 0; }
+}
+@keyframes sn-bob {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes sn-rudolph {
+  0%, 100% { opacity: 0.75; filter: drop-shadow(0 0 3px #ff5a5f); }
+  50%      { opacity: 1;    filter: drop-shadow(0 0 9px #ff3b41); }
+}
+
+.sn-scene { position: absolute; inset: 0; overflow: hidden; }
+.sn-twinkle { animation: sn-twinkle var(--sn-dur, 4s) ease-in-out infinite; animation-delay: var(--sn-delay, 0s); }
+.sn-aurora-band { animation: sn-aurora var(--sn-dur, 16s) ease-in-out infinite; transform-origin: center; }
+.sn-glow { animation: sn-glow 5s ease-in-out infinite; }
+.sn-flake { position: absolute; top: 0; border-radius: 9999px; background: #fff; animation: sn-fall var(--sn-dur, 10s) linear infinite; animation-delay: var(--sn-delay, 0s); will-change: transform; }
+.sn-sleigh { animation: sn-sleigh 26s ease-in-out infinite; will-change: transform; }
+.sn-sleigh-bob { animation: sn-bob 2.6s ease-in-out infinite; }
+.sn-rudolph { animation: sn-rudolph 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sn-twinkle, .sn-aurora-band, .sn-glow, .sn-flake, .sn-sleigh, .sn-sleigh-bob, .sn-rudolph { animation: none; }
+  .sn-sleigh { transform: translate(42%, -14%) rotate(-3deg); opacity: 1; }
+  .sn-flake { opacity: 0; }
 }

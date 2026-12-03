@@ -114,13 +114,13 @@ func TestComposeOverlayConfigHasInternalNetworkAndHardening(t *testing.T) {
 	if !hasHomeGhidra {
 		t.Fatalf("ghidra service must mount /home/ghidra tmpfs with uid=10001, got %v", ghidraSvc.Tmpfs)
 	}
-	artexSvc, ok := cfg.Services["artex"]
+	artexSvc, ok := cfg.Services["saintnick"]
 	if !ok {
-		t.Fatalf("missing artex service in rendered compose config")
+		t.Fatalf("missing saintnick service in rendered compose config")
 	}
 	_, hasDefault := artexSvc.Networks["default"]
 	_, hasInternal := artexSvc.Networks["ghidra-internal"]
 	if !hasDefault || !hasInternal {
-		t.Fatalf("artex service must attach to both default and ghidra-internal, got %+v", artexSvc.Networks)
+		t.Fatalf("saintnick service must attach to both default and ghidra-internal, got %+v", artexSvc.Networks)
 	}
 }

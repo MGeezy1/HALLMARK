@@ -19,7 +19,7 @@ func TestDockerTimeoutRemovesDetachedChild(t *testing.T) {
 	}
 	ws, au := t.TempDir(), t.TempDir()
 	id := fmt.Sprintf("timeout-%d", time.Now().UnixNano())
-	egressNet := "artex-test-egress-" + id
+	egressNet := "saintnick-test-egress-" + id
 	for _, dir := range []string{ws, au, filepath.Join(ws, id), filepath.Join(au, id)} {
 		if err := os.MkdirAll(dir, 0o777); err != nil {
 			t.Fatal(err)
@@ -29,7 +29,7 @@ func TestDockerTimeoutRemovesDetachedChild(t *testing.T) {
 		}
 	}
 	b := NewDockerBackend(DockerConfig{WorkspaceRoot: ws, HostWorkspaceRoot: ws, AuditRoot: au, HostAuditRoot: au,
-		TaskNetPrefix: "artex-test-task-", EgressNet: egressNet})
+		TaskNetPrefix: "saintnick-test-task-", EgressNet: egressNet})
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	t.Cleanup(func() {

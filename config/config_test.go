@@ -65,9 +65,9 @@ func TestPostgresDSNEncodesComponentPassword(t *testing.T) {
 	const password = "p/ss w@rd?#%"
 	t.Setenv("SANTA_PG_HOST", "postgres")
 	t.Setenv("SANTA_PG_PORT", "5432")
-	t.Setenv("SANTA_PG_USER", "artex")
+	t.Setenv("SANTA_PG_USER", "saintnick")
 	t.Setenv("SANTA_PG_PASSWORD", password)
-	t.Setenv("SANTA_PG_DBNAME", "artex")
+	t.Setenv("SANTA_PG_DBNAME", "saintnick")
 	t.Setenv("SANTA_PG_SSLMODE", "disable")
 
 	got, source, err := PostgresDSN()
@@ -82,7 +82,7 @@ func TestPostgresDSNEncodesComponentPassword(t *testing.T) {
 		t.Fatalf("parse %q: %v", got, err)
 	}
 	pw, ok := u.User.Password()
-	if !ok || pw != password || u.User.Username() != "artex" || u.Host != "postgres:5432" || u.Path != "/artex" {
+	if !ok || pw != password || u.User.Username() != "saintnick" || u.Host != "postgres:5432" || u.Path != "/saintnick" {
 		t.Fatalf("dsn %q decoded user=%q password=%q ok=%v host=%q path=%q", got, u.User.Username(), pw, ok, u.Host, u.Path)
 	}
 	if u.Query().Get("sslmode") != "disable" {

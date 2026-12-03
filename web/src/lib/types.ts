@@ -1,4 +1,4 @@
-// ARTEX domain model — types used across the UI.
+// Saint Nick domain model — types used across the UI.
 // Derived from the functional spec (section 7: key data shapes).
 
 export type TaskStatus = "created" | "queued" | "running" | "paused" | "done" | "failed" | "timeout";
@@ -1887,7 +1887,7 @@ export interface TamperDryRunResult extends TamperDryRunIO {
   lines: TamperTraceLine[] | null;
 }
 
-// ---- Inbound chat bridge (drive ARTEX from a chat app) ----
+// ---- Inbound chat bridge (drive Saint Nick from a chat app) ----
 export interface ChatBridgeIdentity {
   id: string;
   username: string;

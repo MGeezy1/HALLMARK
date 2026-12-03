@@ -1,19 +1,19 @@
-# ARTEX sandbox runner service (CONTRACT.md §2).
+# Saint Nick sandbox runner service (CONTRACT.md §2).
 # The ONLY component that mounts /var/run/docker.sock.
 FROM --platform=$BUILDPLATFORM golang:1.26.11-bookworm@sha256:ea47ee45f1284d60f9cc09cb2c3bb4f508c256b640bd8bb30342ff13d1adcb52 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY sandbox/ ./sandbox/
-COPY cmd/artex-runner/ ./cmd/artex-runner/
+COPY cmd/saintnick-runner/ ./cmd/saintnick-runner/
 ARG SANTA_VERSION=dev
 ARG TARGETOS=linux
 ARG TARGETARCH
 RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath \
     -ldflags="-s -w -X main.version=${SANTA_VERSION}" \
-    -o /out/artex-runner ./cmd/artex-runner
+    -o /out/saintnick-runner ./cmd/saintnick-runner
 
 FROM debian:bookworm-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl && rm -rf /var/lib/apt/lists/*
-COPY --from=build /out/artex-runner /usr/local/bin/artex-runner
+COPY --from=build /out/saintnick-runner /usr/local/bin/saintnick-runner
 EXPOSE 8789
-ENTRYPOINT ["/usr/local/bin/artex-runner"]
+ENTRYPOINT ["/usr/local/bin/saintnick-runner"]

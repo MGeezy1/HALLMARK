@@ -118,7 +118,7 @@ func ExecInSandbox(ctx context.Context, argv []string, workingDir string, timeou
 }
 
 // sandboxBashTool wraps the SDK Bash tool so all Bash invocations route through
-// artex-runner when SANTA_SANDBOX=required (CONTRACT.md §§3, 6).
+// saintnick-runner when SANTA_SANDBOX=required (CONTRACT.md §§3, 6).
 type sandboxBashTool struct {
 	actool.CoreTool
 }

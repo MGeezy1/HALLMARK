@@ -84,7 +84,7 @@ func (s *Server) exportTrafficHAR(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="artex-traffic.har"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="saintnick-traffic.har"`)
 	w.Header().Set("X-SAINTNICK-HAR-Truncated", strconv.FormatBool(meta.Truncated))
 	w.Header().Set("X-SAINTNICK-HAR-Exported", strconv.Itoa(meta.Exported))
 	w.Header().Set("X-SAINTNICK-HAR-Matched", strconv.Itoa(meta.TotalMatched))

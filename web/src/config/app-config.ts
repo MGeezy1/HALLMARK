@@ -5,11 +5,11 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "HALLMARK",
+  name: "Saint Nick",
   version: packageJson.version,
-  copyright: `© ${currentYear}, HALLMARK.`,
+  copyright: `© ${currentYear}, Saint Nick.`,
   meta: {
-    title: t("HALLMARK — Autonomous Penetration Testing Console"),
+    title: t("Saint Nick — Autonomous Penetration Testing Console"),
     description: t("Console for the LLM-driven autonomous penetration testing system"),
   },
 };

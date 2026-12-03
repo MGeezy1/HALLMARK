@@ -15,6 +15,8 @@ import { t } from "@/i18n";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 
+import { WinterScene } from "../_components/winter-scene";
+
 export default function LoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -97,27 +99,37 @@ export default function LoginPage() {
 
   return (
     <div className="flex h-dvh">
-      {/* Left panel */}
-      <div className="hidden flex-col items-center justify-center bg-primary p-12 text-center lg:flex lg:w-1/3">
-        <div className="relative flex items-center justify-center">
-          <div className="absolute size-80 rounded-full border border-primary-foreground/10" />
-          <div className="absolute size-60 rounded-full border border-primary-foreground/15" />
-          <div className="absolute size-40 rounded-full border border-primary-foreground/20" />
+      {/* Left panel — North Pole scene */}
+      <div className="relative hidden flex-col justify-center overflow-hidden lg:flex lg:w-1/2">
+        <WinterScene />
+        <div className="relative z-10 p-12 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <picture className="contents">
-            <source srcSet="/logo.webp" type="image/webp" />
-            <img src="/logo.png" alt="HALLMARK" width={160} height={160} className="relative brightness-0 invert" />
+            <source srcSet="/logo.svg" type="image/svg+xml" />
+            <img
+              src="/logo.svg"
+              alt="Saint Nick"
+              width={92}
+              height={92}
+              className="mx-auto drop-shadow-[0_0_26px_rgba(255,220,140,0.55)]"
+            />
           </picture>
+          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-white [text-shadow:0_2px_20px_rgba(0,0,0,0.65)]">
+            Saint Nick
+          </h1>
+          <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-white/75">
+            {t("Autonomous security — straight from the workshop.")}
+          </p>
         </div>
       </div>
 
       {/* Right panel */}
-      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-2/3">
+      <div className="flex w-full items-center justify-center bg-background p-8 lg:w-1/2">
         <div className="w-full max-w-md space-y-10 py-24 lg:py-32">
           <div className="space-y-4 text-center">
             <h2 className="text-2xl font-medium tracking-tight">{t("Sign in")}</h2>
             <p className="mx-auto max-w-xl text-muted-foreground">
-              {t("Welcome back — enter your password to continue using HALLMARK")}
+              {t("Welcome back — enter your password to continue using Saint Nick")}
             </p>
           </div>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -171,7 +183,7 @@ export default function LoginPage() {
               <ShieldCheck className="size-5" />
             </div>
             <div className="space-y-0.5">
-              <DialogTitle className="text-base">{t("ARTEX Terms of Use and Disclaimer")}</DialogTitle>
+              <DialogTitle className="text-base">{t("Saint Nick Terms of Use and Disclaimer")}</DialogTitle>
               <p className="text-xs text-muted-foreground">
                 {t(
                   "Version v1.1 · Effective 2026-10-11 · Please read all the following terms in full before signing in",
@@ -187,7 +199,7 @@ export default function LoginPage() {
           >
             <p className="rounded-lg border bg-muted/40 p-3 text-foreground/80">
               {t(
-                'This Terms of Use and Disclaimer (the "Statement") is the agreement between you and the ARTEX project authors and contributors regarding your use of this software. Please read it carefully and fully understand each provision before use, especially the disclaimer, liability-limitation, and prohibition clauses highlighted in bold or color blocks.',
+                'This Terms of Use and Disclaimer (the "Statement") is the agreement between you and the Saint Nick project authors and contributors regarding your use of this software. Please read it carefully and fully understand each provision before use, especially the disclaimer, liability-limitation, and prohibition clauses highlighted in bold or color blocks.',
               )}
               <span className="font-medium text-foreground">
                 {" "}
@@ -206,7 +218,7 @@ export default function LoginPage() {
               </h4>
               <p className="pl-7">
                 {t(
-                  "This software (ARTEX) is an open-source program released under the GNU Affero General Public License v3.0 (AGPL-3.0). You may freely use, copy, modify, and distribute it under that license; however, any derivative work (including online services provided to third parties over a network) must likewise be open-sourced under the AGPL-3.0 license with the complete corresponding source code made public to its users. The full AGPL-3.0 terms are governed by the accompanying LICENSE file.",
+                  "This software (Saint Nick) is an open-source program released under the GNU Affero General Public License v3.0 (AGPL-3.0). You may freely use, copy, modify, and distribute it under that license; however, any derivative work (including online services provided to third parties over a network) must likewise be open-sourced under the AGPL-3.0 license with the complete corresponding source code made public to its users. The full AGPL-3.0 terms are governed by the accompanying LICENSE file.",
                 )}
               </p>
             </section>

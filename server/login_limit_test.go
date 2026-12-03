@@ -323,7 +323,7 @@ func TestHealthHidesVersionWithoutToken(t *testing.T) {
 	w = httptest.NewRecorder()
 	s.health(w, r)
 	var body map[string]any
-	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || body["version"] != BuildVersion || body["service"] != "artex" {
+	if err := json.Unmarshal(w.Body.Bytes(), &body); err != nil || body["version"] != BuildVersion || body["service"] != "saintnick" {
 		t.Fatalf("valid token: body=%s want service and version", w.Body.String())
 	}
 }

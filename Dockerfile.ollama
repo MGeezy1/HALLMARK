@@ -1,0 +1,31 @@
+# Offline inference image for Saint Nick.
+#
+# Bakes the default model into the image AT BUILD TIME (build needs network).
+# At runtime the container is attached only to the internal `ollama-net`
+# (docker-compose.yml, `internal: true`), so it serves the baked model with no
+# outbound access — the "offline inference server" the deployment wants.
+#
+# Pin SANTA_OLLAMA_TAG / SANTA_OLLAMA_MODEL to change the engine or model.
+# If a build-time pull is not possible in your environment, build with
+# SANTA_OLLAMA_MODEL= (empty) to skip the bake, then, once, while the ollama
+# container still has network, run:  docker compose run --rm ollama ollama pull llama3.1:8b
+ARG SANTA_OLLAMA_TAG=0.5.7
+FROM ollama/ollama:${SANTA_OLLAMA_TAG}
+
+ARG SANTA_OLLAMA_MODEL=llama3.1:8b
+ENV SANTA_OLLAMA_MODEL=${SANTA_OLLAMA_MODEL}
+
+# ollama pull talks to a running daemon, so start one in the same layer, wait
+# for it, pull, then stop. The model lands in /root/.ollama and is committed to
+# the image; a fresh named volume mounted there is initialised from it on first
+# run, so the model survives restarts and the container never needs the network.
+RUN if [ -n "$SANTA_OLLAMA_MODEL" ]; then \
+      ollama serve & pid=$!; \
+      for i in $(seq 1 60); do ollama list >/dev/null 2>&1 && break; sleep 1; done; \
+      ollama pull "$SANTA_OLLAMA_MODEL"; \
+      kill "$pid" 2>/dev/null || true; \
+      wait "$pid" 2>/dev/null || true; \
+    fi
+
+# The base image's entrypoint already runs `ollama serve` on :11434.
+EXPOSE 11434

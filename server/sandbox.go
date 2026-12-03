@@ -23,7 +23,7 @@ type SandboxClient interface {
 }
 
 // WithSandbox configures the panel's sandbox execution mode ("required" or "off")
-// and its artex-runner client (CONTRACT.md §6).
+// and its saintnick-runner client (CONTRACT.md §6).
 func WithSandbox(client SandboxClient, mode string) Option {
 	return func(s *Server) {
 		s.sandboxClient = client
@@ -38,11 +38,11 @@ func LogSandboxOffBanner() {
 	log.Print("[sandbox] " + bar)
 	log.Print("[sandbox] !! WARNING: SANDBOX IS OFF (SANTA_SANDBOX=off) — EXPLICIT DEGRADED MODE.")
 	log.Print("[sandbox] !! Agent commands will execute locally on the panel container instead of")
-	log.Print("[sandbox] !! isolated per-task artex-worker containers. Do not use with untrusted targets.")
+	log.Print("[sandbox] !! isolated per-task saintnick-worker containers. Do not use with untrusted targets.")
 	log.Print("[sandbox] " + bar)
 }
 
-// checkSandboxReady verifies artex-runner is reachable and connected to Docker
+// checkSandboxReady verifies saintnick-runner is reachable and connected to Docker
 // before starting a task in SANTA_SANDBOX=required mode.
 func (s *Server) checkSandboxReady(ctx context.Context) error {
 	if s.sandboxMode != sandbox.ModeRequired {

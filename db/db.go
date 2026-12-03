@@ -1,4 +1,4 @@
-// Package db is the PostgreSQL data source for ARTEX (replacing the old graph
+// Package db is the PostgreSQL data source for Saint Nick (replacing the old graph
 // single-file SQLite). It opens the connection, applies the schema, and seeds
 // the built-in agents and variable catalog.
 //
@@ -110,7 +110,7 @@ func DSN() (dsn, source string, err error) {
 }
 
 // SuffixTestDatabase rewrites the SANTA_PG_DSN environment variable so its
-// database name carries the given suffix (artex -> artex_agent). Called from
+// database name carries the given suffix (saintnick -> artex_agent). Called from
 // package TestMain functions so every go test package runs against its own
 // database: parallel package processes then cannot contend on the same tables
 // (the under-load deadlock family, #80). No-op when SANTA_PG_DSN is unset —

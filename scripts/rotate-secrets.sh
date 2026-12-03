@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Atomically rotate ARTEX's jwt.key and secret.key, re-encrypting database
+# Atomically rotate Saint Nick's jwt.key and secret.key, re-encrypting database
 # secrets at rest and invalidating all active web/API sessions.
 #
 # Usage:
-#   scripts/rotate-secrets.sh [--key-dir DIR] [--dsn DSN] [--artex-bin PATH] [--files-only]
+#   scripts/rotate-secrets.sh [--key-dir DIR] [--dsn DSN] [--saintnick-bin PATH] [--files-only]
 #
 # Environment:
 #   SANTA_JWT_KEY_DIR  Key directory containing jwt.key and secret.key (default: ./keys)
 #   SANTA_PG_DSN       PostgreSQL DSN for atomic DB secret re-encryption & session invalidation
-#   SANTA_BIN          Path to the artex binary (default: auto-detected or `go run ./cmd/artex`)
+#   SANTA_BIN          Path to the saintnick binary (default: auto-detected or `go run ./cmd/saintnick`)
 #
 # Guarantees:
 #   1. Tightens KEY_DIR to 0700 and creates staged keys with umask 077 (0600).
@@ -19,7 +19,7 @@
 #      If the DB transaction fails, neither key file is replaced.
 #   3. Replaces jwt.key and secret.key via POSIX atomic rename (mv within KEY_DIR).
 #   4. Invalidates every existing JWT session (new signing key + bumped auth.password_version).
-#      Restart the artex server process/container after rotation so it reloads jwt.key & secret.key.
+#      Restart the saintnick server process/container after rotation so it reloads jwt.key & secret.key.
 set -euo pipefail
 umask 077
 
@@ -36,7 +36,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --key-dir)    KEY_DIR="$2"; shift 2 ;;
     --dsn)        DSN="$2"; shift 2 ;;
-    --artex-bin)  SANTA_BIN="$2"; shift 2 ;;
+    --saintnick-bin)  SANTA_BIN="$2"; shift 2 ;;
     --files-only) FILES_ONLY=1; shift ;;
     -h|--help)    usage; exit 0 ;;
     *) echo "rotate-secrets.sh: unknown argument: $1" >&2; usage >&2; exit 2 ;;
@@ -92,15 +92,15 @@ if [ "$FILES_ONLY" -eq 0 ] && [ -n "$DSN" ]; then
   fi
   if [ -n "$SANTA_BIN" ]; then
     SANTA_PG_DSN="$DSN" "$SANTA_BIN" -rotate-secrets       -rotate-old-secret-file "$OLD_SECRET_FOR_DB"       -rotate-new-secret-file "$TMP_SECRET"
-  elif command -v artex >/dev/null 2>&1; then
-    SANTA_PG_DSN="$DSN" artex -rotate-secrets       -rotate-old-secret-file "$OLD_SECRET_FOR_DB"       -rotate-new-secret-file "$TMP_SECRET"
+  elif command -v saintnick >/dev/null 2>&1; then
+    SANTA_PG_DSN="$DSN" saintnick -rotate-secrets       -rotate-old-secret-file "$OLD_SECRET_FOR_DB"       -rotate-new-secret-file "$TMP_SECRET"
   else
     REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-    (cd "$REPO_ROOT" && SANTA_PG_DSN="$DSN" go run ./cmd/artex -rotate-secrets       -rotate-old-secret-file "$OLD_SECRET_FOR_DB"       -rotate-new-secret-file "$TMP_SECRET")
+    (cd "$REPO_ROOT" && SANTA_PG_DSN="$DSN" go run ./cmd/saintnick -rotate-secrets       -rotate-old-secret-file "$OLD_SECRET_FOR_DB"       -rotate-new-secret-file "$TMP_SECRET")
   fi
 elif [ "$FILES_ONLY" -eq 0 ] && [ -f "$SECRET_PATH" ]; then
   echo "[rotate-secrets] WARN: SANTA_PG_DSN/--dsn not set; rotating key files only." >&2
-  echo "[rotate-secrets] WARN: If PostgreSQL holds enc:v1:* rows sealed with the old secret.key, re-run with --dsn or restore the old secret.key before starting artex." >&2
+  echo "[rotate-secrets] WARN: If PostgreSQL holds enc:v1:* rows sealed with the old secret.key, re-run with --dsn or restore the old secret.key before starting saintnick." >&2
 fi
 
 # Atomic POSIX rename into place; sync directory metadata if python3 is available.
@@ -121,4 +121,4 @@ PY
 fi
 
 echo "[rotate-secrets] rotated $JWT_PATH and $SECRET_PATH (mode 0600 in 0700 dir)."
-echo "[rotate-secrets] all existing JWT sessions are invalidated; restart ARTEX to load the new keys."
+echo "[rotate-secrets] all existing JWT sessions are invalidated; restart Saint Nick to load the new keys."

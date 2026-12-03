@@ -1,4 +1,4 @@
-# ARTEX architecture (code-level companion)
+# Saint Nick architecture (code-level companion)
 
 The README's [Architecture](https://github.com/BaaRai/ARTEX#architecture) section has the
 component diagram and the 10,000-foot view. This document records the code-level map,
@@ -7,7 +7,7 @@ packages in isolation.
 
 ## 1. The two graphs
 
-ARTEX keeps two linked graphs, both in PostgreSQL (`db/schema.sql`):
+Saint Nick keeps two linked graphs, both in PostgreSQL (`db/schema.sql`):
 
 | Graph | Answers | Main tables | Code |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ numbered migrations from `db/migrations/*.sql`, recording name + SHA-256 in
 
 | Package | Responsibility | Notes |
 | --- | --- | --- |
-| `cmd/artex` | Process entry point | Flags (`-addr`, `-data`, `-proxy`), startup config snapshot, signal handling, graceful drain |
+| `cmd/saintnick` | Process entry point | Flags (`-addr`, `-data`, `-proxy`), startup config snapshot, signal handling, graceful drain |
 | `config` | Resolve config file + env | `Path`, `Load`, `PostgresDSN`, `SkillDir`, `KeyDir`, `Redact`. Env wins over file |
 | `db` | All persistence | `DB`, `Manager`-independent stores; AES-256-GCM secret columns in `secrets.go` |
 | `agent` | LLM roles and tools | `goals`, `planner`, `worker`, `mainagent`, `retester`; `ToolSet` in `tools.go`; tool catalog in `toolcatalog.go` |

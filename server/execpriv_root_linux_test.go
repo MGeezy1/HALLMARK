@@ -51,7 +51,7 @@ func newExecRootFixture(t *testing.T) *execRootFixture {
 	// directory of the test is its own, world-writable and sticky like /tmp, so the
 	// host's <temp>/norma is never read or written. It cannot be t.TempDir(): the
 	// executor has to traverse it to reach the data directory below.
-	tmp, err := os.MkdirTemp("", "artex-exec-tmp-")
+	tmp, err := os.MkdirTemp("", "santa-exec-tmp-")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +61,7 @@ func newExecRootFixture(t *testing.T) *execRootFixture {
 	}
 	t.Setenv("TMPDIR", tmp)
 	// A data directory like /app/data: root-owned and traversable.
-	dataDir, err := os.MkdirTemp("", "artex-exec-root-")
+	dataDir, err := os.MkdirTemp("", "santa-exec-root-")
 	if err != nil {
 		t.Fatal(err)
 	}

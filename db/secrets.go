@@ -130,7 +130,7 @@ var activeSecretBox atomic.Pointer[secretBox]
 
 // trafficTraceDomain separates the rewrite-trace fingerprint key from the
 // secret key it is derived from.
-const trafficTraceDomain = "artex-traffic-trace"
+const trafficTraceDomain = "saintnick-traffic-trace"
 
 var trafficTraceKey atomic.Pointer[[]byte]
 

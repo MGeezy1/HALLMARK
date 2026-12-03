@@ -14,7 +14,7 @@ func TestExecutorEnvAllowlist(t *testing.T) {
 	env := []string{
 		"PATH=/usr/bin", "LANG=C.UTF-8", "LC_ALL=C", "LC_CTYPE=C.UTF-8", "HTTP_PROXY=http://127.0.0.1:8788",
 		"SSL_CERT_FILE=/ca.pem", "PLAYWRIGHT_BROWSERS_PATH=/pw", envExecHome + "=/data/exec-home",
-		"SANTA_PG_DSN=postgres://artex:pw@postgres/artex", "OPENAI_API_KEY=sk-x",
+		"SANTA_PG_DSN=postgres://saintnick:pw@postgres/saintnick", "OPENAI_API_KEY=sk-x",
 		"MY_COMPANY_TOKEN=t0k3n", "LC_REVIEW_SECRET=leak", "SANTA_NOISE_PROFILE=quiet", "MCP_TOKEN=abc",
 		envExecKeep + "=MCP_TOKEN", "malformed", "=empty-name",
 	}

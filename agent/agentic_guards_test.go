@@ -26,7 +26,7 @@ func ensureTestSecrets(t *testing.T, d *db.DB) {
 		t.Setenv("SANTA_SECRET_KEY", "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef")
 	}
 	testSecretsOnce.Do(func() {
-		dir := filepath.Join(os.TempDir(), "artex-agent-test-secrets")
+		dir := filepath.Join(os.TempDir(), "saintnick-agent-test-secrets")
 		_ = os.MkdirAll(dir, 0o700)
 		testSecretsDir = dir
 	})
