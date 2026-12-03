@@ -32,13 +32,13 @@ Thumbs.db
 .claude/
 
 # single-binary artifact with embedded frontend
-/artex
+/saintnick
 # intermediate artifacts left next to the executable by one-click update (staging file / backup / failed version / upgrade marker)
-/artex.new
-/artex.new.sha256
-/artex.old
-/artex.failed
-/artex.upgrade.json
+/saintnick.new
+/saintnick.new.sha256
+/saintnick.old
+/saintnick.failed
+/saintnick.upgrade.json
 /server/webui/dist/
 /dist/
 
@@ -66,3 +66,6 @@ posture-runs/
 
 # benchmark runner output (one dir per run)
 benchmark-results/
+
+# Superpowers SDD scratch (ledgers, briefs, review packages)
+.superpowers/

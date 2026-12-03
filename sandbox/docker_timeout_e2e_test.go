@@ -14,12 +14,12 @@ import (
 // that the runner requests removal. The child writes a canary and performs no
 // network activity. Build the worker/proxy images before opting in.
 func TestDockerTimeoutRemovesDetachedChild(t *testing.T) {
-	if os.Getenv("ARTEX_SANDBOX_DOCKER_TEST") != "1" {
+	if os.Getenv("SANTA_SANDBOX_DOCKER_TEST") != "1" {
 		t.Skip("requires live Docker and built sandbox images")
 	}
 	ws, au := t.TempDir(), t.TempDir()
 	id := fmt.Sprintf("timeout-%d", time.Now().UnixNano())
-	egressNet := "artex-test-egress-" + id
+	egressNet := "saintnick-test-egress-" + id
 	for _, dir := range []string{ws, au, filepath.Join(ws, id), filepath.Join(au, id)} {
 		if err := os.MkdirAll(dir, 0o777); err != nil {
 			t.Fatal(err)
@@ -29,7 +29,7 @@ func TestDockerTimeoutRemovesDetachedChild(t *testing.T) {
 		}
 	}
 	b := NewDockerBackend(DockerConfig{WorkspaceRoot: ws, HostWorkspaceRoot: ws, AuditRoot: au, HostAuditRoot: au,
-		TaskNetPrefix: "artex-test-task-", EgressNet: egressNet})
+		TaskNetPrefix: "saintnick-test-task-", EgressNet: egressNet})
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	t.Cleanup(func() {

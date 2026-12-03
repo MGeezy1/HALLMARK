@@ -33,18 +33,18 @@ RUN go mod download
 COPY . .
 # Reuse the frontend built above; build.sh skips its own frontend step.
 COPY --from=web /src/web/out ./server/webui/dist
-ARG ARTEX_VERSION=dev
-ARG ARTEX_REVISION=
+ARG SANTA_VERSION=dev
+ARG SANTA_REVISION=
 ARG TARGETOS
 ARG TARGETARCH
-# Same flags as the release binaries job (ARTEX_COMPRESS=0, -trimpath,
+# Same flags as the release binaries job (SANTA_COMPRESS=0, -trimpath,
 # -X main.version), driven through build.sh so there is one build path.
-RUN ARTEX_SKIP_FRONTEND=1 \
-    ARTEX_SKIP_NPM_CI=1 \
-    ARTEX_COMPRESS=0 \
-    ARTEX_OUTPUT=/out/artex \
-    ARTEX_BUILD_VERSION="${ARTEX_VERSION}" \
-    ARTEX_REVISION="${ARTEX_REVISION}" \
+RUN SANTA_SKIP_FRONTEND=1 \
+    SANTA_SKIP_NPM_CI=1 \
+    SANTA_COMPRESS=0 \
+    SANTA_OUTPUT=/out/saintnick \
+    SANTA_BUILD_VERSION="${SANTA_VERSION}" \
+    SANTA_REVISION="${SANTA_REVISION}" \
     bash ./build.sh --target "${TARGETOS:-linux}/${TARGETARCH:-amd64}"
 
 # ------------------------------------------------------- third-party tools ---
@@ -162,11 +162,11 @@ RUN set -eux; \
 # ---------------------------------------------------------------- runtime ---
 FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 ARG TARGETARCH
-ARG ARTEX_VERSION=dev
-ARG ARTEX_REVISION=
-LABEL org.opencontainers.image.title="ARTEX" \
-      org.opencontainers.image.version="${ARTEX_VERSION}" \
-      org.opencontainers.image.revision="${ARTEX_REVISION}"
+ARG SANTA_VERSION=dev
+ARG SANTA_REVISION=
+LABEL org.opencontainers.image.title="Saint Nick" \
+      org.opencontainers.image.version="${SANTA_VERSION}" \
+      org.opencontainers.image.revision="${SANTA_REVISION}"
 # Common tools: ripgrep / curl / vim, plus a set of recon staples (add/remove as needed).
 RUN apt-get update && apt-get install -y --no-install-recommends \
       ca-certificates ripgrep curl wget vim git jq unzip xz-utils \
@@ -232,7 +232,7 @@ RUN set -eux; \
     test "$templates" -gt 10000
 
 # bbot recursive recon orchestrator (#117): blacklanternsecurity/bbot, AGPL-3.0
-# (same license as ARTEX; standalone CLI dependency, not linked code). Own venv to
+# (same license as Saint Nick; standalone CLI dependency, not linked code). Own venv to
 # isolate it from the image python, installed from a fully hashed lock
 # (requirements-bbot.lock, 68 packages, generated for CPython 3.12). Module
 # dependencies are preinstalled (--install-all-deps) so scans never need pip at
@@ -296,23 +296,23 @@ WORKDIR /app
 # programs that look their own user up refuse to start without an entry: ssh
 # exits with "No user exists for uid 10001". The home is the executor home the
 # server prepares under the data directory. A custom -exec-uid needs its own entry.
-RUN groupadd --gid 10001 artex-exec \
+RUN groupadd --gid 10001 santa-exec \
     && useradd --uid 10001 --gid 10001 --no-create-home --home-dir /app/data/exec-home \
-       --shell /usr/sbin/nologin artex-exec
+       --shell /usr/sbin/nologin santa-exec
 # Binary compiled from source in the build stage above.
-COPY --from=build /out/artex /app/artex
+COPY --from=build /out/saintnick /app/saintnick
 # Daemon startup script: relaunches the process after a crash and forwards SIGTERM
-# to artex — docker stop only signals PID 1; without forwarding, artex never receives it,
+# to saintnick — docker stop only signals PID 1; without forwarding, saintnick never receives it,
 # cannot shut down gracefully, and is hard-killed by SIGKILL after 10 seconds.
 COPY start.sh /app/start.sh
-RUN chmod +x /app/artex /app/start.sh && mkdir -p -m 0700 /app/keys \
+RUN chmod +x /app/saintnick /app/start.sh && mkdir -p -m 0700 /app/keys \
     && chmod 0711 /root
 # No setuid or setgid programs (su, passwd, mount, bbot's chrome_sandbox, ...): an
 # agent process runs as the executor and must not regain root through one, even
 # when the container runs without docker-compose.yml's no-new-privileges.
 RUN find / -xdev -perm /6000 -type f -exec chmod a-s {} +
 COPY skills/ /app/skills/
-# persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via ARTEX_JWT_KEY_DIR)
+# persistence points: data/ (traffic index, task files, transcripts) and keys/ (jwt.key, secret.key, via SANTA_JWT_KEY_DIR)
 VOLUME ["/app/data", "/app/keys"]
 EXPOSE 8787 8788
 ENTRYPOINT ["/app/start.sh"]

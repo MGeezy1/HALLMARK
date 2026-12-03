@@ -21,16 +21,16 @@ import (
 	"time"
 )
 
-// DockerConfig configures the DockerBackend for artex-runner.
+// DockerConfig configures the DockerBackend for saintnick-runner.
 type DockerConfig struct {
 	SocketPath        string // default /var/run/docker.sock
-	WorkerImage       string // default artex-worker:local
-	ProxyImage        string // default artex-egress-proxy:local
+	WorkerImage       string // default saintnick-worker:local
+	ProxyImage        string // default saintnick-egress-proxy:local
 	WorkspaceRoot     string // panel/runner path, default /app/data/tasks
 	HostWorkspaceRoot string // host path used in Docker bind mounts (defaults to WorkspaceRoot)
 	AuditRoot         string // proxy-only egress audit log dir (never mounted into worker)
 	HostAuditRoot     string // host path used in Docker bind mounts for AuditRoot
-	TaskNetPrefix     string // default artex-task-
+	TaskNetPrefix     string // default saintnick-task-
 	EgressNet         string // default egress-net
 }
 
@@ -155,7 +155,7 @@ func (b *DockerBackend) WorkerCount() int {
 }
 
 // Recover discovers existing runner-created containers by label on startup.
-// It strictly filters by artex.managed_by=artex-runner so it never adopts foreign containers.
+// It strictly filters by saintnick.managed_by=saintnick-runner so it never adopts foreign containers.
 func (b *DockerBackend) Recover(ctx context.Context) (int, error) {
 	filters, _ := json.Marshal(map[string][]string{
 		"label": {LabelManagedBy + "=" + ManagedByRunner},
@@ -348,7 +348,7 @@ func (b *DockerBackend) resolveHostWorkspaceRoot(ctx context.Context) string {
 	if filepath.IsAbs(b.cfg.HostWorkspaceRoot) && b.cfg.HostWorkspaceRoot != b.cfg.WorkspaceRoot {
 		return b.cfg.HostWorkspaceRoot
 	}
-	// When running inside Docker (artex-runner container), inspect our own container
+	// When running inside Docker (saintnick-runner container), inspect our own container
 	// mounts via the Docker API to discover the exact host path backing WorkspaceRoot.
 	hostname, err := os.Hostname()
 	if err == nil && hostname != "" {
@@ -458,8 +458,8 @@ func (b *DockerBackend) ensureTask(ctx context.Context, taskID string, scopeDoma
 
 	netName := b.cfg.TaskNetPrefix + taskID
 	tc.netName = netName
-	proxyName := "artex-egress-" + taskID
-	workerName := "artex-worker-" + taskID
+	proxyName := "saintnick-egress-" + taskID
+	workerName := "saintnick-worker-" + taskID
 	sh := scopeFingerprint(scopeDomains, scopeCIDRs)
 
 	if tc.scopeHash == sh {
@@ -508,12 +508,12 @@ func (b *DockerBackend) ensureTask(ctx context.Context, taskID string, scopeDoma
 			"Image": b.cfg.ProxyImage,
 			"User":  fmt.Sprintf("%d:%d", WorkerUID, WorkerGID),
 			"Env": []string{
-				"ARTEX_TASK_ID=" + taskID,
-				"ARTEX_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
-				"ARTEX_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
-				fmt.Sprintf("ARTEX_PROXY_PORT=%d", DefaultProxyPort),
-				fmt.Sprintf("ARTEX_SOCKS_PORT=%d", DefaultSocksPort),
-				"ARTEX_EGRESS_LOG_PATH=/audit/egress.jsonl",
+				"SANTA_TASK_ID=" + taskID,
+				"SANTA_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
+				"SANTA_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
+				fmt.Sprintf("SANTA_PROXY_PORT=%d", DefaultProxyPort),
+				fmt.Sprintf("SANTA_SOCKS_PORT=%d", DefaultSocksPort),
+				"SANTA_EGRESS_LOG_PATH=/audit/egress.jsonl",
 			},
 			"Labels": map[string]string{
 				LabelTask:      taskID,
@@ -554,7 +554,7 @@ func (b *DockerBackend) ensureTask(ctx context.Context, taskID string, scopeDoma
 		socksURL := fmt.Sprintf("socks5h://%s:%d", proxyName, DefaultSocksPort)
 		workerSpec := map[string]any{
 			"Image":      b.cfg.WorkerImage,
-			"Cmd":        []string{"/usr/local/bin/artex-exec-wrap", "--init"},
+			"Cmd":        []string{"/usr/local/bin/santa-exec-wrap", "--init"},
 			"User":       fmt.Sprintf("%d:%d", WorkerUID, WorkerGID),
 			"WorkingDir": "/workspace",
 			"Env": []string{
@@ -605,7 +605,7 @@ func (b *DockerBackend) ensureTask(ctx context.Context, taskID string, scopeDoma
 	return tc, nil
 }
 
-// Exec runs req.Argv directly inside the task's worker container via /usr/local/bin/artex-exec-wrap
+// Exec runs req.Argv directly inside the task's worker container via /usr/local/bin/santa-exec-wrap
 // (zero shell interpolation, isolated process group, SIGTERM -> 5s -> SIGKILL on timeout).
 func (b *DockerBackend) Exec(ctx context.Context, taskID string, req ExecRequest) (ExecResponse, error) {
 	start := time.Now()
@@ -620,12 +620,12 @@ func (b *DockerBackend) Exec(ctx context.Context, taskID string, req ExecRequest
 		return ExecResponse{}, fmt.Errorf("%w: task %s worker was removed", ErrNotFound, taskID)
 	}
 
-	// Wrap argv with artex-exec-wrap so every exec gets its own process group,
+	// Wrap argv with santa-exec-wrap so every exec gets its own process group,
 	// enforces timeout_ms (SIGTERM group -> 5s -> SIGKILL -> exit 124) without
 	// relying on any agent-writable state.
 	wrappedArgv := make([]string, 0, len(req.Argv)+4)
 	wrappedArgv = append(wrappedArgv,
-		"/usr/local/bin/artex-exec-wrap",
+		"/usr/local/bin/santa-exec-wrap",
 		strconv.Itoa(req.TimeoutMS),
 		"--",
 	)
@@ -804,7 +804,7 @@ func (b *DockerBackend) killWorkerByProcScan(ctx context.Context, workerID strin
 		"AttachStderr": true,
 		"Tty":          false,
 		"User":         fmt.Sprintf("%d:%d", WorkerUID, WorkerGID),
-		"Cmd":          []string{"/usr/local/bin/artex-exec-wrap", "--kill-uid", strconv.Itoa(WorkerUID)},
+		"Cmd":          []string{"/usr/local/bin/santa-exec-wrap", "--kill-uid", strconv.Itoa(WorkerUID)},
 	})
 	if err != nil {
 		return err

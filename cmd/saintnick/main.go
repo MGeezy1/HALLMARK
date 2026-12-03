@@ -1,4 +1,4 @@
-// Command artex runs the ARTEX backend: the dual PostgreSQL graph stores,
+// Command saintnick runs the Saint Nick backend: the dual PostgreSQL graph stores,
 // the event-driven exploration engine, and the JSON HTTP API consumed by the
 // shadcn/ui frontend.
 package main
@@ -117,10 +117,10 @@ func run() int {
 		execGID = flag.Int("exec-gid", server.DefaultExecGID, "gid that agent processes run as")
 		// Opt-in shared Chromium for live view and operator take-over in the web UI.
 		// Disabled by default so each agent run keeps its own private headless browser.
-		sharedBrowser            = flag.Bool("shared-browser", envBool("ARTEX_SHARED_BROWSER", false), "opt-in: run a shared browser with live view and operator take-over in the web UI; default false gives each agent run a private headless browser (env ARTEX_SHARED_BROWSER)")
-		sharedBrowserLockTimeout = flag.Duration("shared-browser-lock-timeout", envDuration("ARTEX_SHARED_BROWSER_LOCK_TIMEOUT", server.DefaultSharedBrowserLockTimeout), "how long an idle operator take-over or ask_operator hold keeps the shared browser before automatically expiring (env ARTEX_SHARED_BROWSER_LOCK_TIMEOUT)")
-		// Development escape of the isolation self-test, off by default (prefer ARTEX_ALLOW_UNISOLATED=1).
-		devNoIsolation = flag.Bool(server.DevNoIsolationFlag, false, "DEVELOPMENT ONLY: start even when the agent isolation self-test fails (legacy alias for ARTEX_ALLOW_UNISOLATED=1); agent processes and file tools may then read the server's keys, config and database credentials")
+		sharedBrowser            = flag.Bool("shared-browser", envBool("SANTA_SHARED_BROWSER", false), "opt-in: run a shared browser with live view and operator take-over in the web UI; default false gives each agent run a private headless browser (env SANTA_SHARED_BROWSER)")
+		sharedBrowserLockTimeout = flag.Duration("shared-browser-lock-timeout", envDuration("SANTA_SHARED_BROWSER_LOCK_TIMEOUT", server.DefaultSharedBrowserLockTimeout), "how long an idle operator take-over or ask_operator hold keeps the shared browser before automatically expiring (env SANTA_SHARED_BROWSER_LOCK_TIMEOUT)")
+		// Development escape of the isolation self-test, off by default (prefer SANTA_ALLOW_UNISOLATED=1).
+		devNoIsolation = flag.Bool(server.DevNoIsolationFlag, false, "DEVELOPMENT ONLY: start even when the agent isolation self-test fails (legacy alias for SANTA_ALLOW_UNISOLATED=1); agent processes and file tools may then read the server's keys, config and database credentials")
 		// Offline/atomic secret rotation helper invoked by scripts/rotate-secrets.sh.
 		rotateSecrets       = flag.Bool("rotate-secrets", false, "re-encrypt database secrets from -rotate-old-secret-file to -rotate-new-secret-file, invalidate active JWT sessions, and exit")
 		rotateOldSecretFile = flag.String("rotate-old-secret-file", "", "path to current secret.key (used with -rotate-secrets)")
@@ -164,9 +164,9 @@ func run() int {
 	// JWT signing key directory (also holds secret.key, see server.NewManager).
 	keyDir := config.KeyDir()
 	// Proxies whose X-Forwarded-For the login rate limit reads; empty trusts none.
-	trusted, err := server.ParseTrustedProxies(os.Getenv("ARTEX_TRUSTED_PROXIES"))
+	trusted, err := server.ParseTrustedProxies(os.Getenv("SANTA_TRUSTED_PROXIES"))
 	if err != nil {
-		slog.Error("[config] invalid ARTEX_TRUSTED_PROXIES", "err", err)
+		slog.Error("[config] invalid SANTA_TRUSTED_PROXIES", "err", err)
 		return 1
 	}
 	trustedAddrs := make([]string, 0, len(trusted))
@@ -216,7 +216,7 @@ func run() int {
 	// a host bind mount (typically 0755) masks the image's 0700.
 	keyLockErr := errors.Join(server.LockDownKeyDir(keyDir), server.LockDownCAKey(*dataDir))
 	// Before the stores open and any agent runs: check that the isolation above holds
-	// (server/isolation.go). Startup is fail-closed unless ARTEX_ALLOW_UNISOLATED=1
+	// (server/isolation.go). Startup is fail-closed unless SANTA_ALLOW_UNISOLATED=1
 	// (or -dev-insecure-no-isolation) is explicitly set.
 	selfTest := server.IsolationSelfTest(priv, server.IsolationTargets{
 		DataDir: *dataDir, KeyDir: keyDir, ConfigPath: cfgPath, SkillDir: skillDir, DSN: dsn,
@@ -268,9 +268,9 @@ func run() int {
 		h, herr := sandboxClient.Health(hctx)
 		hcancel()
 		if herr != nil || !h.OK || !h.Docker {
-			slog.Warn("[sandbox] ARTEX_SANDBOX=required: runner is currently unavailable; tasks will be refused until artex-runner is healthy", "runner_url", sandboxCfg.RunnerURL, "err", herr)
+			slog.Warn("[sandbox] SANTA_SANDBOX=required: runner is currently unavailable; tasks will be refused until saintnick-runner is healthy", "runner_url", sandboxCfg.RunnerURL, "err", herr)
 		} else {
-			slog.Info("[sandbox] ARTEX_SANDBOX=required: connected to artex-runner", "runner_url", sandboxCfg.RunnerURL, "workers", h.Workers, "version", h.Version)
+			slog.Info("[sandbox] SANTA_SANDBOX=required: connected to saintnick-runner", "runner_url", sandboxCfg.RunnerURL, "workers", h.Workers, "version", h.Version)
 		}
 	} else {
 		server.LogSandboxOffBanner()
@@ -289,7 +289,7 @@ func run() int {
 	}
 
 	go func() {
-		slog.Info("ARTEX backend listening", "version", version, "addr", *addr, "data", *dataDir, "workers", mgr.Workers())
+		slog.Info("Saint Nick backend listening", "version", version, "addr", *addr, "data", *dataDir, "workers", mgr.Workers())
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}

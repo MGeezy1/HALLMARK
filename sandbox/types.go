@@ -12,23 +12,23 @@ const (
 	ModeRequired = "required"
 	ModeOff      = "off"
 
-	EnvSandboxMode   = "ARTEX_SANDBOX"
-	EnvRunnerURL     = "ARTEX_RUNNER_URL"
-	EnvRunnerToken   = "ARTEX_RUNNER_TOKEN"
-	EnvWorkerImage   = "ARTEX_WORKER_IMAGE"
-	EnvProxyImage    = "ARTEX_EGRESS_PROXY_IMAGE"
-	EnvWorkspaceRoot = "ARTEX_WORKSPACE_ROOT"
-	EnvAuditRoot     = "ARTEX_AUDIT_ROOT"
-	EnvTaskNetPrefix = "ARTEX_TASK_NET_PREFIX"
-	EnvEgressNet     = "ARTEX_EGRESS_NET"
+	EnvSandboxMode   = "SANTA_SANDBOX"
+	EnvRunnerURL     = "SANTA_RUNNER_URL"
+	EnvRunnerToken   = "SANTA_RUNNER_TOKEN"
+	EnvWorkerImage   = "SANTA_WORKER_IMAGE"
+	EnvProxyImage    = "SANTA_EGRESS_PROXY_IMAGE"
+	EnvWorkspaceRoot = "SANTA_WORKSPACE_ROOT"
+	EnvAuditRoot     = "SANTA_AUDIT_ROOT"
+	EnvTaskNetPrefix = "SANTA_TASK_NET_PREFIX"
+	EnvEgressNet     = "SANTA_EGRESS_NET"
 
-	DefaultRunnerURL     = "http://artex-runner:8789"
+	DefaultRunnerURL     = "http://saintnick-runner:8789"
 	DefaultRunnerAddr    = ":8789"
-	DefaultWorkerImage   = "artex-worker:local"
-	DefaultProxyImage    = "artex-egress-proxy:local"
+	DefaultWorkerImage   = "saintnick-worker:local"
+	DefaultProxyImage    = "saintnick-egress-proxy:local"
 	DefaultWorkspaceRoot = "/app/data/tasks"
 	DefaultAuditRoot     = "/app/data/egress-audit"
-	DefaultTaskNetPrefix = "artex-task-"
+	DefaultTaskNetPrefix = "saintnick-task-"
 	DefaultEgressNet     = "egress-net"
 
 	DefaultProxyPort = 3128
@@ -39,13 +39,13 @@ const (
 	MaxOutputBytes   = 1 << 20 // 1 MiB per stream
 	MaxEnvValueBytes = 8192
 
-	LabelTask      = "artex.task"
-	LabelComponent = "artex.component"
-	LabelManagedBy = "artex.managed_by"
+	LabelTask      = "saintnick.task"
+	LabelComponent = "saintnick.component"
+	LabelManagedBy = "saintnick.managed_by"
 
 	ComponentWorker = "worker"
 	ComponentProxy  = "egress-proxy"
-	ManagedByRunner = "artex-runner"
+	ManagedByRunner = "saintnick-runner"
 
 	WorkerUID = 10001
 	WorkerGID = 10001
@@ -105,7 +105,7 @@ type PanelConfig struct {
 	RunnerToken string
 }
 
-// ModeFromEnv reads ARTEX_SANDBOX. Unset/empty defaults to "required".
+// ModeFromEnv reads SANTA_SANDBOX. Unset/empty defaults to "required".
 func ModeFromEnv() (string, error) {
 	raw := strings.ToLower(strings.TrimSpace(os.Getenv(EnvSandboxMode)))
 	switch raw {
@@ -118,7 +118,7 @@ func ModeFromEnv() (string, error) {
 	}
 }
 
-// PanelConfigFromEnv parses panel sandbox env vars (ARTEX_SANDBOX, ARTEX_RUNNER_URL, ARTEX_RUNNER_TOKEN).
+// PanelConfigFromEnv parses panel sandbox env vars (SANTA_SANDBOX, SANTA_RUNNER_URL, SANTA_RUNNER_TOKEN).
 func PanelConfigFromEnv() (PanelConfig, error) {
 	mode, err := ModeFromEnv()
 	if err != nil {

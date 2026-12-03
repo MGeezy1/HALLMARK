@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="web/public/logo.svg" width="84" alt="HALLMARK logo" />
+<img src="web/public/logo.svg" width="84" alt="Saint Nick logo" />
 
-# HALLMARK
+# Saint Nick
 
 **Autonomous penetration testing that keeps its receipts.**
 
@@ -10,10 +10,10 @@
 Self-hosted multi-agent offensive security. A planner explores, workers run real tools,
 and every finding stays bound to the assets and HTTP traffic that prove it.
 
-[![Release](https://img.shields.io/github/v/release/MGeezy1/HALLMARK?label=release&color=6b34db)](https://github.com/MGeezy1/HALLMARK/releases)
-[![License](https://img.shields.io/github/license/MGeezy1/HALLMARK?color=6b34db)](LICENSE)
-[![CI](https://github.com/MGeezy1/HALLMARK/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MGeezy1/HALLMARK/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/MGeezy1/HALLMARK?color=6b34db)](go.mod)
+[![Release](https://img.shields.io/github/v/release/OBLIVION-EDGE-VR-LLC/christmas?label=release&color=c1121f)](https://github.com/OBLIVION-EDGE-VR-LLC/christmas/releases)
+[![License](https://img.shields.io/github/license/OBLIVION-EDGE-VR-LLC/christmas?color=c1121f)](LICENSE)
+[![CI](https://github.com/OBLIVION-EDGE-VR-LLC/christmas/actions/workflows/ci.yml/badge.svg?branch=saint-nick-rebrand)](https://github.com/OBLIVION-EDGE-VR-LLC/christmas/actions/workflows/ci.yml)
+[![Go](https://img.shields.io/github/go-mod/go-version/OBLIVION-EDGE-VR-LLC/christmas?color=c1121f)](go.mod)
 [![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
 
 [Quick start](#quick-start) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
@@ -24,13 +24,13 @@ and every finding stays bound to the assets and HTTP traffic that prove it.
 
 ---
 
-> **HALLMARK** is a rebranded fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) (itself a
+> **Saint Nick** is a rebranded fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) (itself a
 > community continuation of [Autumn-27/ARTEX](https://github.com/Autumn-27/ARTEX)), distributed
 > under the same **AGPL-3.0** license. Upstream authorship and copyright are retained in
 > [LICENSE](LICENSE); this fork changes project identity and branding only. Release artifacts,
 > prebuilt container images, and build attestations referenced below are published by upstream.
 
-HALLMARK is a self-hosted, LLM-driven penetration testing platform. It is not a chat wrapper around
+Saint Nick is a self-hosted, LLM-driven penetration testing platform. It is not a chat wrapper around
 a scanner: a planner splits a goal into intents, workers execute them with real tools, and the
 results are written back into **two linked graphs**: one for what you know about the target, one
 for how the test is progressing. Every finding can carry the captured request and response that
@@ -44,33 +44,43 @@ justify it, and every autonomous action passes through scope rules, approval gat
   findings, evidence quotes and retests are tied to the exact request/response.
 - **Autonomy with brakes.** Human-in-the-loop approvals, argv-prefix rules, scope/deny gates,
   token and turn budgets, a target noise governor, and prompt-injection framing on tool output.
-- **Self-hosted and model-agnostic.** One Go binary with the Next.js UI embedded, PostgreSQL,
-  your own Anthropic/OpenAI-compatible endpoint, or a local Ollama.
+- **Self-hosted and offline by default.** One Go binary with the Next.js UI embedded,
+  PostgreSQL, and a bundled **Ollama** inference container (model baked in, internal no-egress
+  network) — it runs with no internet and no API key. Point it at your own
+  Anthropic/OpenAI-compatible endpoint whenever you want.
 
 ---
 
-> **Installing ARTEX for the first time?** [INSTALL.md](INSTALL.md) has the three-command Docker
+> **Installing Saint Nick for the first time?** [INSTALL.md](INSTALL.md) has the three-command Docker
 > setup, the first login with the setup token, and fixes for the most common installation errors.
 
 ## Quick start
 
 ```bash
-git clone https://github.com/MGeezy1/HALLMARK.git
-cd HALLMARK
-cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
-docker compose up -d --build    # builds from this checkout, starts PostgreSQL
+git clone -b saint-nick-rebrand https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+cd saint-nick
+cp .env.example .env            # set POSTGRES_PASSWORD — no LLM key needed
+docker compose up -d --build    # app + PostgreSQL + the bundled offline Ollama
+                                # (first build pulls the ~5 GB llama3.1:8b model)
 ```
 
-Open **http://localhost:8787**. On the first visit `/setup` asks for the one-time setup token
-printed at startup:
+**Inference runs offline out of the box.** A bundled **Ollama** container ships with
+`llama3.1:8b` baked in and sits on an internal, no-egress network — no API key, no
+outbound connection. Point it at your own Anthropic/OpenAI-compatible endpoint any time in
+**North Pole → LLM**. On a GPU host, add the overlay:
+`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`.
+
+Open **http://localhost:8787** (the console is published on `0.0.0.0`, so it's also reachable
+from other machines on your network at `http://<host-ip>:8787`). On the first visit `/setup`
+asks for the one-time setup token printed at startup:
 
 ```bash
-docker compose logs artex | grep "Setup token"
+docker compose logs saintnick | grep "Setup token"
 ```
 
 > **On Docker Desktop for Windows or macOS**, add the Desktop overlay so agent isolation holds:
 > `docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build`. Without it the
-> `artex` container crash-loops on the isolation self-test. See
+> `saintnick` container crash-loops on the isolation self-test. See
 > [Docker Desktop on Windows and macOS](#docker-desktop-on-windows-and-macos).
 
 > Multi-arch release images (`linux/amd64`, `linux/arm64`) are published to GitHub Container
@@ -142,7 +152,7 @@ the ordered `llm_profile_ids`. Omitting `llm_rotate` on an update preserves its 
 
 ### Dual-graph architecture: exploration graph + asset graph
 
-ARTEX separates *what the goals are* from *how far testing has progressed* into two independent
+Saint Nick separates *what the goals are* from *how far testing has progressed* into two independent
 graphs linked by anchors:
 
 - **Asset graph (shared across tasks).** One source of truth for `root_domain / subdomain / ip /
@@ -241,7 +251,7 @@ worker remains confined to the intent it claimed.
   <summary>Using the traffic capture extension</summary>
 
   - Load the unpacked extension from `extension/` (Chrome/Edge: Developer Mode → Load unpacked);
-  - In the popup, set your ARTEX URL and token, then press **Start capture** on the tab you are
+  - In the popup, set your Saint Nick URL and token, then press **Start capture** on the tab you are
     browsing;
   - Use the site normally; text requests/responses are batched to `POST /api/traffic/ingest`
     (authenticated). Binary bodies (images, fonts) are skipped, bodies are truncated at 256 KiB,
@@ -251,15 +261,15 @@ worker remains confined to the intent it claimed.
   </details>
 - **Opt-in shared browser with live view and take-over** (Function → Browser): disabled by default
   (each agent run launches its own private headless browser). Opt in with `-shared-browser` or
-  `ARTEX_SHARED_BROWSER=true` to view the browser live and intervene on CAPTCHAs, email/SMS codes, 2FA,
+  `SANTA_SHARED_BROWSER=true` to view the browser live and intervene on CAPTCHAs, email/SMS codes, 2FA,
   or logins. No anti-bot stealth flags (`AutomationControlled` or `HeadlessChrome` user-agent rewriting)
   are applied: when a human verification challenge appears, acting tools are refused and the agent hands
   off via `ask_operator`; press **Take over**, complete it in the view, and **Hand back** so the agent
   continues in the same tab (an idle operator lock or `ask_operator` hold expires automatically after
-  `-shared-browser-lock-timeout` / `ARTEX_SHARED_BROWSER_LOCK_TIMEOUT`, default `15m`). Profiles are
+  `-shared-browser-lock-timeout` / `SANTA_SHARED_BROWSER_LOCK_TIMEOUT`, default `15m`). Profiles are
   isolated per task or chat session under `<data>/browser-profiles/<scope>`, CDP is isolated over
   `--remote-debugging-pipe` (Unix) behind a per-run token-authenticated server proxy so agent `Bash`
-  cannot drive Chromium directly, and traffic capture trusts only ARTEX's recording CA SPKI pin rather
+  cannot drive Chromium directly, and traffic capture trusts only Saint Nick's recording CA SPKI pin rather
   than disabling certificate verification. Residual risk: because Playwright MCP runs under the same
   executor UID as agent `Bash`, the per-run token in Playwright MCP's `--cdp-endpoint` argv is readable
   by same-UID agent processes while the run is active; the token is revoked immediately when the run
@@ -290,8 +300,8 @@ worker remains confined to the intent it claimed.
 - **Scope and target gate**: scope rows define the coverage denominator; assets outside the
   declared scope are not explored. The target gate (off by default, API-only) can refuse
   destinations that were not approved.
-- **Budgets**: `ARTEX_TASK_BUDGET_TOKENS` / `ARTEX_TASK_BUDGET_TURNS` cap a whole task (planner and
-  workers); `ARTEX_INTENT_BUDGET_TOKENS` / `ARTEX_INTENT_BUDGET_TURNS` cap one worker run. Near the
+- **Budgets**: `SANTA_TASK_BUDGET_TOKENS` / `SANTA_TASK_BUDGET_TURNS` cap a whole task (planner and
+  workers); `SANTA_INTENT_BUDGET_TOKENS` / `SANTA_INTENT_BUDGET_TURNS` cap one worker run. Near the
   limit the task enters a forced wrap-up; a worker is not started when the remaining budget cannot
   cover it. A normal planner round is only started when the remaining budget covers the planner
   estimate and the next worker; past the task budget plus the reserve the final goal judgment is
@@ -300,12 +310,12 @@ worker remains confined to the intent it claimed.
   the wrap-up reserve only has that reserve left, so the revived run wraps up instead of starting
   another worker. The per-worker cost estimate starts again from the defaults (50,000 tokens and
   10 turns) until a worker finishes in this process.
-- **Noise governor**: `ARTEX_NOISE_PROFILE=quiet|balanced|aggressive` paces requests ARTEX sends to
+- **Noise governor**: `SANTA_NOISE_PROFILE=quiet|balanced|aggressive` paces requests Saint Nick sends to
   targets (per-host rate, burst, in-flight limit, jitter, backoff on 429/503, short GET caching).
   With a profile set, agents also receive low-and-slow flags for the installed scanners.
 - **Untrusted-output boundary (on by default)**: tool results are framed between nonce-tagged
   markers so the model treats them as data, not instructions. Disable with
-  `ARTEX_UNTRUSTED_BOUNDARY=0`.
+  `SANTA_UNTRUSTED_BOUNDARY=0`.
 
 ### Assets and coverage
 
@@ -355,8 +365,8 @@ worker remains confined to the intent it claimed.
 ### Option 1: one-click install script (recommended)
 
 ```bash
-git clone https://github.com/MGeezy1/HALLMARK.git
-cd HALLMARK
+git clone -b saint-nick-rebrand https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+cd saint-nick
 ./install.sh
 ```
 
@@ -365,10 +375,10 @@ The script detects or installs Docker, then offers **① all-Docker** (writes `.
 embedded binary, starts it).
 
 Open **http://localhost:8787**; `/setup` asks for the one-time setup token printed at startup
-(`docker compose logs artex | grep "Setup token"`).
+(`docker compose logs saintnick | grep "Setup token"`).
 
 The UI listens on `127.0.0.1` by default. To reach it from another machine (or from Windows when
-ARTEX runs inside WSL), set `ARTEX_BIND_ADDR=0.0.0.0` in `.env` (the setup token still protects the
+Saint Nick runs inside WSL), set `SANTA_BIND_ADDR=0.0.0.0` in `.env` (the setup token still protects the
 first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 
 ### Option 2: Docker (Compose checkout build or prebuilt GHCR image)
@@ -376,8 +386,8 @@ first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 Build from a checkout with Docker Compose:
 
 ```bash
-git clone https://github.com/MGeezy1/HALLMARK.git
-cd HALLMARK
+git clone -b saint-nick-rebrand https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+cd saint-nick
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
 docker compose up -d --build
 # → http://localhost:8787
@@ -391,7 +401,7 @@ get.docker.com include it; distro packages and Homebrew's docker CLI (Colima) ma
 
 The release workflow publishes a multi-arch image (`linux/amd64`, `linux/arm64`) to GitHub
 Container Registry on each `v*` tag, with tags `:latest`, `:v<version>`, and `:<version>`.
-v0.7.0 predates that step, so there is no `artex` package yet: until the next tagged release,
+v0.7.0 predates that step, so there is no `saintnick` package yet: until the next tagged release,
 use the checkout build above, and `docker-compose.ghcr.yml` and the `docker pull` below will
 fail with `denied`. GHCR packages start private; after the first publish the package visibility
 must be set to Public, and the release workflow verifies that the image pulls anonymously and
@@ -399,7 +409,7 @@ fails the job otherwise.
 
 Once the image is published, the standalone container requires an existing PostgreSQL database
 reachable from the container.
-Set the `ARTEX_PG_*` variables below. The example uses Docker Desktop's
+Set the `SANTA_PG_*` variables below. The example uses Docker Desktop's
 `host.docker.internal` to reach PostgreSQL on the host. On native Linux Docker Engine, add
 `--add-host=host.docker.internal:host-gateway` to `docker run` for a host database, or use
 the reachable hostname of your database server.
@@ -408,27 +418,27 @@ the reachable hostname of your database server.
 docker pull ghcr.io/baarai/artex:latest
 
 mkdir -p data keys
-docker run -d --name artex \
+docker run -d --name saintnick \
   --security-opt no-new-privileges:true \
   -p 127.0.0.1:8787:8787 \
   -p 127.0.0.1:8788:8788 \
-  -e ARTEX_PG_HOST=host.docker.internal \
-  -e ARTEX_PG_PORT=5432 \
-  -e ARTEX_PG_USER=artex \
-  -e ARTEX_PG_PASSWORD='yourpass' \
-  -e ARTEX_PG_DBNAME=artex \
-  -e ARTEX_PG_SSLMODE=disable \
-  -e ARTEX_JWT_KEY_DIR=/app/keys \
+  -e SANTA_PG_HOST=host.docker.internal \
+  -e SANTA_PG_PORT=5432 \
+  -e SANTA_PG_USER=saintnick \
+  -e SANTA_PG_PASSWORD='yourpass' \
+  -e SANTA_PG_DBNAME=saintnick \
+  -e SANTA_PG_SSLMODE=disable \
+  -e SANTA_JWT_KEY_DIR=/app/keys \
   -v "$PWD/data:/app/data" \
   -v "$PWD/keys:/app/keys" \
   ghcr.io/baarai/artex:latest
-# → http://localhost:8787  (docker logs artex | grep "Setup token")
+# → http://localhost:8787  (docker logs saintnick | grep "Setup token")
 ```
 
-In `docker-compose.yml` and `docker-compose.ghcr.yml`, `POSTGRES_PASSWORD` is passed to ARTEX as
+In `docker-compose.yml` and `docker-compose.ghcr.yml`, `POSTGRES_PASSWORD` is passed to Saint Nick as
 its own variable. The server percent-encodes it into the connection URL, so a password may contain
 `/`, `?`, `%`, `@`, `:` or spaces. In `.env`, quote a value that contains `#`, and write `$$` for a
-literal `$`. The `ARTEX_PG_*` variables take the password raw; quote it in a shell.
+literal `$`. The `SANTA_PG_*` variables take the password raw; quote it in a shell.
 
 The image includes a scanner toolchain (`nmap`, `nuclei`, `httpx`, `katana`, `ffuf`, `dalfox`,
 `sqlmap`, `ripgrep`, `curl`, `npm`, …) and built-in `/app/skills`. The GHCR Compose file below
@@ -437,7 +447,7 @@ built-in skills are used.
 
 #### Compose stack from the prebuilt image
 
-`docker-compose.ghcr.yml` runs the same ARTEX + PostgreSQL stack from the released image, with no
+`docker-compose.ghcr.yml` runs the same Saint Nick + PostgreSQL stack from the released image, with no
 checkout build. The image is not published yet: v0.7.0 predates the GHCR publish step, so use the
 checkout build above until the next tagged release. Once the first image is published, download
 the file and `.env.example` once:
@@ -448,7 +458,7 @@ curl -fsSLO https://raw.githubusercontent.com/BaaRai/ARTEX/main/.env.example
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally an LLM key
 docker compose -f docker-compose.ghcr.yml pull
 docker compose -f docker-compose.ghcr.yml up -d
-# → http://localhost:8787  (docker compose -f docker-compose.ghcr.yml logs artex | grep "Setup token")
+# → http://localhost:8787  (docker compose -f docker-compose.ghcr.yml logs saintnick | grep "Setup token")
 ```
 
 Update the stack without a git checkout:
@@ -458,15 +468,15 @@ docker compose -f docker-compose.ghcr.yml pull
 docker compose -f docker-compose.ghcr.yml up -d
 ```
 
-Pin a version with `ARTEX_IMAGE_TAG=v0.7.1` in `.env` (or `0.7.1`); unset uses `latest`. To use
-custom skills, copy them into a host directory and add `- ./skills:/app/skills` to the `artex`
+Pin a version with `SANTA_IMAGE_TAG=v0.7.1` in `.env` (or `0.7.1`); unset uses `latest`. To use
+custom skills, copy them into a host directory and add `- ./skills:/app/skills` to the `saintnick`
 volumes, which overrides the built-in `/app/skills`.
 
 #### Docker Desktop on Windows and macOS
 
 Docker Desktop runs containers inside a Linux VM and serves the project's `./data`, `./keys` and
 `./skills` host directories into the container as bind mounts the server cannot lock down. The
-agent-isolation self-test (the fail-closed privilege drop) then refuses to start, so the `artex`
+agent-isolation self-test (the fail-closed privilege drop) then refuses to start, so the `saintnick`
 container crash-loops at startup with `self-test failed ... Bash can create files in /app/data`. At
 startup the server runs as root and `chown`/`chmod`s those paths so the uid-10001 agent executor
 cannot write to them; on Docker Desktop it cannot: Windows/WSL forces the bind mount world-writable
@@ -480,13 +490,13 @@ permission hardening takes effect, so isolation stays **enabled** (no `-dev-inse
 
 If you are migrating an **existing bind-mount deployment** whose Postgres database already holds
 encrypted secrets, seed the named `keys` and `data` volumes **before the first `up`** (or set
-`ARTEX_SECRET_KEY`), otherwise ARTEX will refuse to start against a database with sealed secrets and
+`SANTA_SECRET_KEY`), otherwise Saint Nick will refuse to start against a database with sealed secrets and
 an empty `keys` volume:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.desktop.yml create artex
-docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp ./keys/. artex:/app/keys
-docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp ./data/. artex:/app/data
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml create saintnick
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp ./keys/. saintnick:/app/keys
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp ./data/. saintnick:/app/data
 ```
 
 Then start the stack:
@@ -497,16 +507,16 @@ docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build
 docker compose -f docker-compose.ghcr.yml -f docker-compose.desktop.yml up -d
 ```
 
-Keep the same `-f` pair for every later `docker compose` command (`logs`, `up -d artex`, `down`,
+Keep the same `-f` pair for every later `docker compose` command (`logs`, `up -d saintnick`, `down`,
 `cp`): `-f docker-compose.yml -f docker-compose.desktop.yml` for local builds, or
 `-f docker-compose.ghcr.yml -f docker-compose.desktop.yml` when running the prebuilt GHCR image. The
 named volumes persist across rebuilds, but `data` and `keys` are no longer directly browsable at the
 project path — inspect or back them up with
-`docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp artex:/app/data ./data` (and
+`docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp saintnick:/app/data ./data` (and
 the same for `/app/keys`, substituting `-f docker-compose.ghcr.yml` for GHCR). `/app/skills` is seeded
 from the image's baked skills the first time the volume is created; with a local checkout you can
 refresh it with
-`docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp ./skills/. artex:/app/skills`,
+`docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp ./skills/. saintnick:/app/skills`,
 while GHCR-only installs without a checkout can either stop the stack (`down`) and remove the
 `skills` volume so the next start re-seeds built-in skills from the new image, or bind-mount a host
 directory of custom skills. **Native-Linux installs on a Linux filesystem do not need this overlay**
@@ -532,27 +542,27 @@ docker compose -f docker-compose.yml -f docker-compose.ghidra.yml up -d
 
 The opt-in overlay starts the digest-pinned `ghidra-headless-rest` image on an isolated
 `internal: true` Compose network (no host port, no outbound egress, `read_only`, `cap_drop: ALL`,
-`no-new-privileges`, `pids_limit`/`mem_limit`/`cpus`) and attaches `artex` to both `default` and
-`ghidra-internal` (`ARTEX_GHIDRA_URL=http://ghidra:9090`). Without the overlay nothing changes and
+`no-new-privileges`, `pids_limit`/`mem_limit`/`cpus`) and attaches `saintnick` to both `default` and
+`ghidra-internal` (`SANTA_GHIDRA_URL=http://ghidra:9090`). Without the overlay nothing changes and
 the tools report that the service is not configured. See [`docs/ghidra.md`](docs/ghidra.md) for the
 trust boundary, tool list, resource use and troubleshooting.
 
 ### Option 3: prebuilt binaries (Releases)
 
 Download the zip for your platform from [Releases](https://github.com/BaaRai/ARTEX/releases). It
-contains `artex`, `start.sh` (`start.bat` on Windows), `skills/` and `config.example.json`:
+contains `saintnick`, `start.sh` (`start.bat` on Windows), `skills/` and `config.example.json`:
 
 ```bash
 cp config.example.json config.json   # fill in the database connection
 ./start.sh                           # → http://localhost:8787
 ```
 
-Start with `start.sh` / `start.bat`, not `./artex`: it is a daemon script that restarts the process
-after a backoff. To keep it in the background: `nohup ./start.sh >artex.log 2>&1 &`.
+Start with `start.sh` / `start.bat`, not `./saintnick`: it is a daemon script that restarts the process
+after a backoff. To keep it in the background: `nohup ./start.sh >saintnick.log 2>&1 &`.
 
 #### Verifying a release
 
-Each release attaches `SHA256SUMS` and a CycloneDX SBOM, `artex-<tag>.cdx.json` (Go modules in the
+Each release attaches `SHA256SUMS` and a CycloneDX SBOM, `saintnick-<tag>.cdx.json` (Go modules in the
 linux/amd64 binary, the frontend `package-lock.json`, `go.mod`/`go.sum`), next to the zips. The zips
 also carry a GitHub build provenance attestation. Releases published before this was added have
 neither.
@@ -569,7 +579,7 @@ Requires Node.js >= 20.9 (Node 22 LTS recommended; the frontend uses Next.js 16)
 ```bash
 cd web && npm ci && npm run build:static && cd ..
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o saintnick ./cmd/saintnick
 ./start.sh
 ```
 
@@ -582,9 +592,9 @@ amd64/arm64, macOS amd64/arm64 and Windows amd64 by default:
 
 ```bash
 ./build.sh --release
-# output: dist/artex-<version>-*.zip
+# output: dist/saintnick-<version>-*.zip
 
-ARTEX_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
+SANTA_TARGETS=linux/amd64,windows/amd64 ./build.sh --release
 ./build.sh --target linux/amd64 --upx
 ```
 
@@ -596,14 +606,14 @@ runtime supports it.
 
 ## Configuration
 
-**Database** (`config.json`, `ARTEX_PG_DSN`, or `ARTEX_PG_*` environment variables — see [External PostgreSQL](#external-postgresql)):
+**Database** (`config.json`, `SANTA_PG_DSN`, or `SANTA_PG_*` environment variables — see [External PostgreSQL](#external-postgresql)):
 
 ```json
 {
   "database": {
     "host": "127.0.0.1", "port": 5432,
-    "user": "artex", "password": "yourpass",
-    "dbname": "artex", "sslmode": "disable"
+    "user": "saintnick", "password": "yourpass",
+    "dbname": "saintnick", "sslmode": "disable"
   }
 }
 ```
@@ -611,11 +621,11 @@ runtime supports it.
 **LLM**: `export ANTHROPIC_API_KEY=sk-...` (or `OPENAI_API_KEY`), or configure it in the UI's
 "LLM Configuration" page, which can also add a local Ollama server as a keyless provider (format
 "Ollama", default base URL `http://127.0.0.1:11434/v1`). Optional:
-`ARTEX_LLM_PROVIDER` (`anthropic | openai | openai-responses | ollama | bedrock-gateway`), `ARTEX_LLM_MODEL`,
-`ARTEX_LLM_BASE_URL`, `ARTEX_LLM_PROXY`. The model list and the connection test only reach public addresses; to test a local server, add its exact `host:port` to `ARTEX_LLM_PRIVATE_ENDPOINTS` (comma-separated, for example `host.docker.internal:11434`).
+`SANTA_LLM_PROVIDER` (`anthropic | openai | openai-responses | ollama | bedrock-gateway`), `SANTA_LLM_MODEL`,
+`SANTA_LLM_BASE_URL`, `SANTA_LLM_PROXY`. The model list and the connection test only reach public addresses; to test a local server, add its exact `host:port` to `SANTA_LLM_PRIVATE_ENDPOINTS` (comma-separated, for example `host.docker.internal:11434`).
 
 **Base URL gotcha**: for the Anthropic format, enter the host **without** `/v1` (for example
-`https://api.anthropic.com`); ARTEX appends `/v1/messages`. OpenAI-format providers append
+`https://api.anthropic.com`); Saint Nick appends `/v1/messages`. OpenAI-format providers append
 `/chat/completions` (or `/responses` for `openai-responses`), so their base **does** end in `/v1`
 (for example `https://api.openai.com/v1`).
 
@@ -632,13 +642,13 @@ exposes the Bedrock `InvokeModel` and `InvokeModelWithResponseStream` paths and 
 bearer-token authentication. Enter the gateway's base URL (for example,
 `https://gateway.example.com/bedrock`), the full Bedrock model ID, and the token
 in **Bearer token**. If required, enter static headers as one `Name: Value` per line
-in **Custom gateway headers**. ARTEX adds `/model/{model}/invoke` (or
+in **Custom gateway headers**. Saint Nick adds `/model/{model}/invoke` (or
 `/invoke-with-response-stream`), sends `anthropic_version: bedrock-2023-05-31`,
 and decodes Bedrock's binary event stream. InvokeModel may return either an
 Anthropic message or an OpenAI chat completion (`choices[].message.content`,
-with reasoning in `message.reasoning`); ARTEX adapts the chat completion into
+with reasoning in `message.reasoning`); Saint Nick adapts the chat completion into
 the same message shape, including when it arrives as `chat.completion.chunk`
-frames. If the gateway rejects the Anthropic request body with HTTP 400, ARTEX
+frames. If the gateway rejects the Anthropic request body with HTTP 400, Saint Nick
 retries once with an OpenAI chat-completion body and keeps that format for later
 requests. Enter the model ID manually; this
 gateway format does not have a model-list operation. The token and custom header
@@ -647,11 +657,11 @@ gateway URL requires re-entering the token, so saved credentials cannot be sent
 to a different host by changing the URL. This format is for bearer-authenticated
 gateways; direct AWS Bedrock with SigV4 credentials is not supported.
 
-For environment-based setup, set `ARTEX_LLM_PROVIDER=bedrock-gateway`,
-`ARTEX_LLM_BASE_URL`, `ARTEX_LLM_MODEL`, and `ARTEX_LLM_API_KEY`. Optional
-`ARTEX_LLM_CUSTOM_HEADERS` uses the same newline-separated `Name: Value` format.
+For environment-based setup, set `SANTA_LLM_PROVIDER=bedrock-gateway`,
+`SANTA_LLM_BASE_URL`, `SANTA_LLM_MODEL`, and `SANTA_LLM_API_KEY`. Optional
+`SANTA_LLM_CUSTOM_HEADERS` uses the same newline-separated `Name: Value` format.
 
-**Task archive storage**: local disk by default. Set `ARTEX_ARCHIVE_STORAGE=s3` to
+**Task archive storage**: local disk by default. Set `SANTA_ARCHIVE_STORAGE=s3` to
 store cold task packages in an S3-compatible bucket and release their local
 package space after verification. Existing local archives remain usable. See
 [Task archive storage](docs/task-archive-storage.md) for configuration, permissions,
@@ -661,34 +671,34 @@ integrity checks, temporary disk requirements and recovery.
 
 **Untrusted-output boundary (on by default)**: tool results for the worker, planner, chat and main
 agent are framed between nonce-tagged markers so the model treats them as data, not instructions.
-Unset or empty, the boundary is on; set `ARTEX_UNTRUSTED_BOUNDARY=0` (or `false` / `off` / `no`) to
+Unset or empty, the boundary is on; set `SANTA_UNTRUSTED_BOUNDARY=0` (or `false` / `off` / `no`) to
 disable it. Cost: about 154 bytes per tool result plus one system note.
 
-**Noise profile (off by default)**: `ARTEX_NOISE_PROFILE` paces the requests ARTEX sends to targets
+**Noise profile (off by default)**: `SANTA_NOISE_PROFILE` paces the requests Saint Nick sends to targets
 (WebFetch, HTTP custom tools, the enrich probe). Unset or `off` keeps today's behaviour: no limit,
 no cache. `quiet` = 2 req/s per host (burst 4, 1 in flight), `balanced` = 5 req/s (burst 10, 2 in
 flight), `aggressive` = 20 req/s (burst 40, 4 in flight). A profile adds jitter, backs off on
 429/503 (honours `Retry-After`, bounded retries, GET/HEAD/OPTIONS only), deduplicates identical
 in-flight GETs and caches them briefly (60/30/10 s; never POST/PUT/PATCH/DELETE), and logs a
-per-host noise line each minute. `ARTEX_TARGET_USER_AGENT` sets a User-Agent on target requests
+per-host noise line each minute. `SANTA_TARGET_USER_AGENT` sets a User-Agent on target requests
 that carry none. With traffic capture on, Bash commands that use the proxy (curl, wget,
 python-requests) are paced too, per host by the same rate and jitter, and counted in the same
-per-host lines. The in-flight caps, retries and cache apply only to ARTEX's own requests. This is
+per-host lines. The in-flight caps, retries and cache apply only to Saint Nick's own requests. This is
 best effort, not a security boundary. Raw scanners such as nmap are not paced, and neither is a
 command that bypasses the proxy (`--noproxy`, a removed proxy variable). With capture off,
 nothing launched from Bash is paced. The low-and-slow prompt block supplies the rate flags in
 every case.
 The **Target noise** card in System settings sets the profile at runtime (no restart) and shows the
-per-host counters; once saved, that setting takes precedence over `ARTEX_NOISE_PROFILE`.
+per-host counters; once saved, that setting takes precedence over `SANTA_NOISE_PROFILE`.
 
 **DNS enrichment egress (own boundary)**: the async enrichment engine queries DNS directly, not
 through the recording proxy, so a configured HTTP proxy neither carries nor hides those lookups.
-`ARTEX_DNS_RESOLVERS` selects the resolvers: unset uses the deployment's `/etc/resolv.conf`,
+`SANTA_DNS_RESOLVERS` selects the resolvers: unset uses the deployment's `/etc/resolv.conf`,
 `off` disables DNS enrichment, and a comma-separated list of `IP`, `IP:port` or `host:port`
 entries restricts it to those resolvers. Without a usable resolver, enrichment stays disabled
 instead of falling back to a public resolver.
 
-**Scanner User-Agent (opt-in per task)** adds a stable ARTEX User-Agent to supported
+**Scanner User-Agent (opt-in per task)** adds a stable Saint Nick User-Agent to supported
 target requests so defenders can correlate them with an approved assessment. See the
 [configuration and WAF triage guide](docs/scanner-user-agent.md).
 
@@ -697,9 +707,9 @@ main agent and chat agents receive a code-owned prompt block with the profile's 
 exact rate/delay flags for the installed scanners. It tells them to test one host at a time, back
 off on 429/503 and never raise the rate to meet a deadline.
 
-**Run budgets (off by default)**: `ARTEX_TASK_BUDGET_TOKENS` / `ARTEX_TASK_BUDGET_TURNS` cap a
-task's total spend (planner rounds and workers); `ARTEX_INTENT_BUDGET_TOKENS` /
-`ARTEX_INTENT_BUDGET_TURNS` cap one worker run. Unset or `0` means unlimited. A worker is not
+**Run budgets (off by default)**: `SANTA_TASK_BUDGET_TOKENS` / `SANTA_TASK_BUDGET_TURNS` cap a
+task's total spend (planner rounds and workers); `SANTA_INTENT_BUDGET_TOKENS` /
+`SANTA_INTENT_BUDGET_TURNS` cap one worker run. Unset or `0` means unlimited. A worker is not
 started when the remaining task budget cannot cover its estimated cost (the average of finished
 workers, else 50,000 tokens and 10 turns). Near the wrap-up reserve (the larger of 5% and 20,000
 tokens, and 2 turns) the task enters a forced wrap-up: the planner writes a summary and final goal
@@ -724,52 +734,52 @@ recording proxy).
 
 ### External PostgreSQL
 
-ARTEX already supports an external PostgreSQL 16+ instance — the `postgres` service in
+Saint Nick already supports an external PostgreSQL 16+ instance — the `postgres` service in
 `docker-compose.yml` is only the bundled default. Because the database is startup configuration and
 the system's single source of truth, there is no runtime database switcher in the UI: change the
 environment variables and restart the server to point at another instance.
 
 Configure the connection with either a full connection string or individual parts:
 
-- **`ARTEX_PG_DSN`**: full PostgreSQL connection URL (for example
-  `postgres://artex:pass@db.example.internal:5432/artex?sslmode=require`). When set, it takes
-  precedence over the `ARTEX_PG_*` variables and you are responsible for percent-encoding any
+- **`SANTA_PG_DSN`**: full PostgreSQL connection URL (for example
+  `postgres://saintnick:pass@db.example.internal:5432/saintnick?sslmode=require`). When set, it takes
+  precedence over the `SANTA_PG_*` variables and you are responsible for percent-encoding any
   URL-special characters in the username or password.
-- **`ARTEX_PG_*` parts** (recommended when passwords contain `/`, `?`, `%`, `@`, `:`, or spaces —
-  ARTEX percent-encodes the user and password and removes `ARTEX_PG_PASSWORD` from the environment
+- **`SANTA_PG_*` parts** (recommended when passwords contain `/`, `?`, `%`, `@`, `:`, or spaces —
+  Saint Nick percent-encodes the user and password and removes `SANTA_PG_PASSWORD` from the environment
   at startup):
-  - `ARTEX_PG_HOST` — PostgreSQL host
-  - `ARTEX_PG_PORT` — PostgreSQL port (default `5432`)
-  - `ARTEX_PG_USER` — database user
-  - `ARTEX_PG_PASSWORD` — database password (raw, not URL-encoded)
-  - `ARTEX_PG_DBNAME` — database name
-  - `ARTEX_PG_SSLMODE` — TLS mode (`disable`, `require`, `verify-ca`, `verify-full`)
+  - `SANTA_PG_HOST` — PostgreSQL host
+  - `SANTA_PG_PORT` — PostgreSQL port (default `5432`)
+  - `SANTA_PG_USER` — database user
+  - `SANTA_PG_PASSWORD` — database password (raw, not URL-encoded)
+  - `SANTA_PG_DBNAME` — database name
+  - `SANTA_PG_SSLMODE` — TLS mode (`disable`, `require`, `verify-ca`, `verify-full`)
 
 #### Compose without the bundled `postgres` service
 
-To run ARTEX against an external PostgreSQL server with Docker Compose, remove the `postgres`
+To run Saint Nick against an external PostgreSQL server with Docker Compose, remove the `postgres`
 service, the `depends_on` block, and the `pgdata` volume from `docker-compose.yml`, and point
-`artex` at your database:
+`saintnick` at your database:
 
 ```yaml
 services:
-  artex:
+  saintnick:
     image: ghcr.io/baarai/artex:latest
     security_opt:
       - "no-new-privileges:true"
     environment:
       # Option A: individual parts (recommended; percent-encodes special characters)
-      ARTEX_PG_HOST: ${ARTEX_PG_HOST:?Set ARTEX_PG_HOST in .env}
-      ARTEX_PG_PORT: ${ARTEX_PG_PORT:-5432}
-      ARTEX_PG_USER: ${ARTEX_PG_USER:-artex}
-      ARTEX_PG_PASSWORD: ${ARTEX_PG_PASSWORD:?Set ARTEX_PG_PASSWORD in .env}
-      ARTEX_PG_DBNAME: ${ARTEX_PG_DBNAME:-artex}
-      ARTEX_PG_SSLMODE: ${ARTEX_PG_SSLMODE:-require}
-      # Option B: full DSN (overrides ARTEX_PG_* when set)
-      # ARTEX_PG_DSN: ${ARTEX_PG_DSN}
-      ARTEX_JWT_KEY_DIR: /app/keys
+      SANTA_PG_HOST: ${SANTA_PG_HOST:?Set SANTA_PG_HOST in .env}
+      SANTA_PG_PORT: ${SANTA_PG_PORT:-5432}
+      SANTA_PG_USER: ${SANTA_PG_USER:-saintnick}
+      SANTA_PG_PASSWORD: ${SANTA_PG_PASSWORD:?Set SANTA_PG_PASSWORD in .env}
+      SANTA_PG_DBNAME: ${SANTA_PG_DBNAME:-saintnick}
+      SANTA_PG_SSLMODE: ${SANTA_PG_SSLMODE:-require}
+      # Option B: full DSN (overrides SANTA_PG_* when set)
+      # SANTA_PG_DSN: ${SANTA_PG_DSN}
+      SANTA_JWT_KEY_DIR: /app/keys
     ports:
-      - "${ARTEX_BIND_ADDR:-127.0.0.1}:8787:8787"
+      - "${SANTA_BIND_ADDR:-127.0.0.1}:8787:8787"
       - "127.0.0.1:8788:8788"
     volumes:
       - ./data:/app/data
@@ -783,7 +793,7 @@ Moving PostgreSQL to an external host does **not** move the runtime `data/` dire
 disk. `data/` still stores spilled HTTP/TCP traffic blobs (`data/traffic/_blobs`), LLM
 transcripts, task working files, and local task archives, so heavy workloads can still fill the
 host disk if `data/` is on a small volume. Mount `data/` on a suitably sized volume, and consider
-setting `ARTEX_ARCHIVE_STORAGE=s3` (see [Task archive storage](docs/task-archive-storage.md)) to
+setting `SANTA_ARCHIVE_STORAGE=s3` (see [Task archive storage](docs/task-archive-storage.md)) to
 offload cold task archives to object storage.
 
 ### Reverse proxy deployment (HTTPS / exposing only 443)
@@ -836,18 +846,18 @@ server {
 **Login rate limit behind a proxy**: login allows 10 attempts per minute per client IP. Behind a
 proxy every request comes from the proxy's address, so without further setup all users share one
 budget and an attacker who fails 10 logins blocks everyone, admin included, for up to 15 minutes.
-Keep the `X-Forwarded-For` line and set `ARTEX_TRUSTED_PROXIES` (comma-separated CIDRs, empty by
-default) to the address ARTEX sees the proxy connect from:
+Keep the `X-Forwarded-For` line and set `SANTA_TRUSTED_PROXIES` (comma-separated CIDRs, empty by
+default) to the address Saint Nick sees the proxy connect from:
 
-- **nginx and ARTEX both on the host** (binary, `./start.sh`): the peer is `127.0.0.1`; start ARTEX
-  with `ARTEX_TRUSTED_PROXIES=127.0.0.1/32`.
-- **nginx on the host, ARTEX in Docker** (`docker-compose.yml`): the connection reaches the
+- **nginx and Saint Nick both on the host** (binary, `./start.sh`): the peer is `127.0.0.1`; start Saint Nick
+  with `SANTA_TRUSTED_PROXIES=127.0.0.1/32`.
+- **nginx on the host, Saint Nick in Docker** (`docker-compose.yml`): the connection reaches the
   container from the Docker bridge gateway (a `172.x` address), not from `127.0.0.1`. Find it with
   `docker network inspect artex_default --format '{{(index .IPAM.Config 0).Gateway}}'` (the network
-  is `<project directory>_default`), put `ARTEX_TRUSTED_PROXIES=<gateway>/32` in `.env`, then
+  is `<project directory>_default`), put `SANTA_TRUSTED_PROXIES=<gateway>/32` in `.env`, then
   `docker compose up -d`.
 
-For a peer in that list, ARTEX reads `X-Forwarded-For` from the right and takes the first address
+For a peer in that list, Saint Nick reads `X-Forwarded-For` from the right and takes the first address
 that is not a trusted proxy; from any other peer the header is ignored. Trust only proxies you run:
 a trusted peer can claim any client address.
 
@@ -856,7 +866,7 @@ referrer policy and a `frame-ancestors 'self'` CSP; console documents additional
 `Permissions-Policy` and COOP/CORP. `Strict-Transport-Security` is sent only when the request is
 known to be HTTPS: directly over TLS, or via `X-Forwarded-Proto: https` from a trusted proxy. The
 same list above enables it, so with nginx in front, the 443 server answers with HSTS after you set
-`ARTEX_TRUSTED_PROXIES`.
+`SANTA_TRUSTED_PROXIES`.
 
 > Only when SSE needs a different origin from the page (e.g. a dedicated subdomain) should you set
 > `NEXT_PUBLIC_SSE_BASE` **at build time** (it is baked into the static bundle during `next build`;
@@ -881,7 +891,7 @@ expected and should stay enabled while troubleshooting.
 - **Output shows `[]`.** This is the recorded result body. Check the row's success or failure
   indicator and its input separately before drawing conclusions about what ran.
 
-For a recurring problem, share the ARTEX version or commit, the model and version, and a sanitized
+For a recurring problem, share the Saint Nick version or commit, the model and version, and a sanitized
 excerpt of the affected input and result. Remove credentials, target data, and other sensitive
 content before sharing.
 
@@ -902,9 +912,9 @@ scripts/backup.sh --keep 7             # db only, keep 7
 
 > **With `docker-compose.desktop.yml` (named volumes):** `--with-data` archives the host `./data`
 > directory, not the Docker-managed `data` volume. Back up the named volume directly via
-> `docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp artex:/app/data ./data`
+> `docker compose -f docker-compose.yml -f docker-compose.desktop.yml cp saintnick:/app/data ./data`
 > (use `-f docker-compose.ghcr.yml -f docker-compose.desktop.yml` for GHCR), or archive it with
-> `docker run --rm -v <project>_data:/from:ro -v "$PWD/backups":/to alpine tar -czf /to/artex-data.tar.gz -C /from .`
+> `docker run --rm -v <project>_data:/from:ro -v "$PWD/backups":/to alpine tar -czf /to/saintnick-data.tar.gz -C /from .`
 > (where `<project>_data` is the Compose project's `data` volume — inspect volume names with
 > `docker compose -f docker-compose.yml -f docker-compose.desktop.yml config --volumes` and
 > `docker volume ls`; back up the project's `keys` volume the same way).
@@ -912,7 +922,7 @@ scripts/backup.sh --keep 7             # db only, keep 7
 Restore into a running stack:
 
 ```bash
-gunzip -c backups/artex-db-<timestamp>.sql.gz | docker compose exec -T postgres \
+gunzip -c backups/saintnick-db-<timestamp>.sql.gz | docker compose exec -T postgres \
   psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
 ```
 
@@ -923,20 +933,20 @@ capture-proxy rewrite rules) are
 encrypted in the database with the key in `keys/secret.key` (generated at first start, mode 0600,
 next to `jwt.key`). **A database backup without that key cannot restore those secrets**: back up
 `keys/` with the dump, separately. Deployments without a persistent disk set
-`ARTEX_SECRET_KEY` (32 bytes, base64 or hex, e.g. `openssl rand -base64 32`). ARTEX refuses to start
+`SANTA_SECRET_KEY` (32 bytes, base64 or hex, e.g. `openssl rand -base64 32`). Saint Nick refuses to start
 when the database holds encrypted secrets and no key is available.
 
 Daily cron example (03:20, operator crontab):
 
 ```
-20 3 * * * cd /path/to/ARTEX && scripts/backup.sh --with-data >> backups/backup.log 2>&1
+20 3 * * * cd /path/to/saintnick && scripts/backup.sh --with-data >> backups/backup.log 2>&1
 ```
 
 ### Updating and upgrading
 
 > Upgrading swaps the program and never touches data: the Postgres volume `pgdata`, `./data`
 > (traffic index, task files, transcripts), `./keys` (`jwt.key`, `secret.key`) and `./skills` are
-> preserved. **No manual database step is needed**: on every start ARTEX applies its embedded
+> preserved. **No manual database step is needed**: on every start Saint Nick applies its embedded
 > `schema.sql` baseline, then any pending numbered migration from `db/migrations/`, in order, each
 > in its own transaction. Restarting the new binary is the upgrade. Back up `./data`, `keys/` and
 > the database before upgrading.
@@ -946,17 +956,17 @@ Daily cron example (03:20, operator crontab):
 > upgrades the same way, but the `skills` volume is seeded from the image only when it is first
 > created, so a newer image's updated built-in skills do not reach an existing volume. After
 > upgrading, either refresh it from a local checkout with `docker compose -f docker-compose.yml -f
-> docker-compose.desktop.yml cp ./skills/. artex:/app/skills`, or — for GHCR installs without a
+> docker-compose.desktop.yml cp ./skills/. saintnick:/app/skills`, or — for GHCR installs without a
 > checkout — stop the stack first (`docker compose -f docker-compose.ghcr.yml -f
 > docker-compose.desktop.yml down`, or `-f docker-compose.yml` for local builds) before removing the
 > volume (`docker volume rm <project>_skills`, checking the project's volume name via `docker compose ... config --volumes` / `docker volume ls`) so the next start re-seeds built-in skills from the new
 > image (alternatively, bind-mount a host directory of custom skills).
 
-**Update banner (opt-in, off by default)**: start ARTEX with `ARTEX_UPDATE_CHECK=1` to ask the
+**Update banner (opt-in, off by default)**: start Saint Nick with `SANTA_UPDATE_CHECK=1` to ask the
 public GitHub releases API for the latest tag, at most once per 24 hours (cached in memory; a
 failed check is not retried within that window). When the release is newer, the web UI shows a
-dismissible strip linking to Releases. The request sends only `User-Agent: artex-update-check`.
-Unset, ARTEX makes no update request and shows no banner.
+dismissible strip linking to Releases. The request sends only `User-Agent: saintnick-update-check`.
+Unset, Saint Nick makes no update request and shows no banner.
 
 #### Upgrading from a clone made before 2026-10-23
 
@@ -976,21 +986,21 @@ Your data is unaffected: `./data`, the `pgdata` volume and `./skills` are not pa
 #### Option 1: one-click update script
 
 ```bash
-cd HALLMARK
+cd saint-nick
 ./update.sh
 ```
 
-The script optionally `git pull`s, then offers **① Docker update** (`docker compose build artex` →
-`docker compose up -d artex`) or **② local build update** (rebuild the frontend static assets, then
-recompile `./artex`; restart the process for it to take effect).
+The script optionally `git pull`s, then offers **① Docker update** (`docker compose build saintnick` →
+`docker compose up -d saintnick`) or **② local build update** (rebuild the frontend static assets, then
+recompile `./saintnick`; restart the process for it to take effect).
 
 #### Option 2: Docker (Compose or GHCR image)
 
 ```bash
-cd HALLMARK
+cd saint-nick
 git pull
-docker compose build artex
-docker compose up -d artex
+docker compose build saintnick
+docker compose up -d saintnick
 docker image prune -f            # optional
 ```
 
@@ -1005,11 +1015,11 @@ docker compose -f docker-compose.ghcr.yml up -d
 
 #### Option 3: prebuilt binaries
 
-Download the new zip, stop the old process, overwrite `artex` and `skills/` (keep `config.json` and
+Download the new zip, stop the old process, overwrite `saintnick` and `skills/` (keep `config.json` and
 `data/`), then restart:
 
 ```bash
-cp -r <extracted dir>/skills ./ && cp <extracted dir>/artex ./
+cp -r <extracted dir>/skills ./ && cp <extracted dir>/saintnick ./
 ./start.sh
 ```
 
@@ -1019,7 +1029,7 @@ cp -r <extracted dir>/skills ./ && cp <extracted dir>/artex ./
 git pull
 cd web && npm ci && npm run build:static && cd ..
 cp -r web/out server/webui/dist
-CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
+CGO_ENABLED=0 go build -tags embedui -o saintnick ./cmd/saintnick
 # restart ./start.sh
 ```
 
@@ -1031,7 +1041,7 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 ./dev.sh    # backend(:8787) + traffic proxy(:8788) + frontend next dev(:5173) → http://localhost:5173
 ```
 
-- Backend: `go run ./cmd/artex` (without `-tags embedui`, the frontend is not embedded)
+- Backend: `go run ./cmd/saintnick` (without `-tags embedui`, the frontend is not embedded)
 - Frontend: `cd web && npm run dev` (`/api` is reverse-proxied to the backend, with hot reload)
 - Tests: `go test ./...`
 - Reproduce the fast CI checks locally: `./scripts/verify.sh` (add `--full` for `-race` and the static web build; add `--security` for `govulncheck`)
@@ -1042,7 +1052,7 @@ CGO_ENABLED=0 go build -tags embedui -o artex ./cmd/artex
 
 ## Architecture
 
-HALLMARK is an **LLM multi-agent-driven autonomous penetration testing system**: a Go monolithic
+Saint Nick is an **LLM multi-agent-driven autonomous penetration testing system**: a Go monolithic
 backend (with the Next.js UI embedded) + PostgreSQL. Agent capabilities come from the
 [`norma`](https://github.com/Autumn-27/norma) SDK (`agentcore` / `tool` / `permission` / `harness` /
 `memory` / `transcript`). At its core is the **dual-graph architecture**, plus two autonomy
@@ -1120,11 +1130,11 @@ Operational security properties:
   the chat bot token,
   search keys, proxies, custom-tool execution specs, capture-proxy rewrite rules and traffic
   evidence snapshots are encrypted
-  with AES-256-GCM using `keys/secret.key` (or `ARTEX_SECRET_KEY`). ARTEX refuses to start when
+  with AES-256-GCM using `keys/secret.key` (or `SANTA_SECRET_KEY`). Saint Nick refuses to start when
   encrypted data exists and no usable key is available.
 - **First-run claim**: `/setup` requires a one-time token printed at startup; the UI binds to
   `127.0.0.1` by default.
-- **Login protection**: 10 attempts per minute per client IP, with `ARTEX_TRUSTED_PROXIES` for
+- **Login protection**: 10 attempts per minute per client IP, with `SANTA_TRUSTED_PROXIES` for
   correct client attribution behind a reverse proxy.
 - **Untrusted tool output**: framed as data for every agent by default (prompt-injection boundary).
 - **Release integrity**: SHA-256 sums, CycloneDX SBOM and GitHub build provenance attestations for
@@ -1134,7 +1144,7 @@ Operational security properties:
 
 ## About this project
 
-This repository is the actively maintained community continuation of ARTEX, originally by [Autumn-27](https://github.com/Autumn-27). It diverges from the original with its own features and fixes, tracked in [CHANGELOG.md](CHANGELOG.md), under the same AGPL-3.0 license. The original repository is no longer public, so the link points to the author profile.
+This repository is the actively maintained community continuation of Saint Nick, originally by [Autumn-27](https://github.com/Autumn-27). It diverges from the original with its own features and fixes, tracked in [CHANGELOG.md](CHANGELOG.md), under the same AGPL-3.0 license. The original repository is no longer public, so the link points to the author profile.
 
 ---
 
@@ -1160,7 +1170,7 @@ available to those users**.
 > **Important**: the open source license does not restrict how the software is used. The usage
 > restrictions and disclaimer below are additional terms from the maintainers.
 
-**HALLMARK is an offensive-security tool. Use it only against systems you own, or that you are
+**Saint Nick is an offensive-security tool. Use it only against systems you own, or that you are
 explicitly authorized to test (your own lab, your organization's assets, or a bug bounty /
 vulnerability disclosure program's targets within its published scope and rules of engagement).
 Any use without authorization violates these terms.**
@@ -1195,18 +1205,18 @@ contributors are not liable for any direct or indirect loss, data loss, system d
 dispute caused by the use of this tool (whether used properly or not). **Downloading, installing or
 using this project means you have read, understood and agreed to all of the above terms.**
 
-## Container Sandbox (`ARTEX_SANDBOX=required` default)
+## Container Sandbox (`SANTA_SANDBOX=required` default)
 
-> **Breaking change:** `ARTEX_SANDBOX` defaults to `required`. Agent commands
+> **Breaking change:** `SANTA_SANDBOX` defaults to `required`. Agent commands
 > (`Bash`, shell, custom command/script tools) execute inside disposable per-task
-> `artex-worker` containers via `artex-runner` rather than on the panel container.
-> If `artex-runner` is unavailable, ARTEX refuses to start tasks and pauses
+> `saintnick-worker` containers via `saintnick-runner` rather than on the panel container.
+> If `saintnick-runner` is unavailable, Saint Nick refuses to start tasks and pauses
 > running tasks with no local fallback. To explicitly opt out for local
-> development, set `ARTEX_SANDBOX=off` (logs a loud startup banner and writes
+> development, set `SANTA_SANDBOX=off` (logs a loud startup banner and writes
 > `sandbox=off` into each task's event log).
 
 The runner, worker and proxy services are part of `docker-compose.yml` and the
-GHCR compose file. `install.sh` and `update.sh` generate `ARTEX_RUNNER_TOKEN` and
+GHCR compose file. `install.sh` and `update.sh` generate `SANTA_RUNNER_TOKEN` and
 build the three images:
 
 ```bash
@@ -1217,16 +1227,16 @@ build the three images:
 Manual, from a source checkout:
 
 ```bash
-# Put ARTEX_RUNNER_TOKEN=$(openssl rand -hex 32) in .env once.
-docker compose build artex artex-runner
-docker compose --profile build-only build artex-worker artex-egress-proxy
+# Put SANTA_RUNNER_TOKEN=$(openssl rand -hex 32) in .env once.
+docker compose build saintnick saintnick-runner
+docker compose --profile build-only build saintnick-worker saintnick-egress-proxy
 docker compose up -d
 ```
 
 From the published images:
 
 ```bash
-# ARTEX_RUNNER_TOKEN must be set in .env.
+# SANTA_RUNNER_TOKEN must be set in .env.
 docker compose -f docker-compose.ghcr.yml --profile build-only pull
 docker compose -f docker-compose.ghcr.yml up -d
 ```
