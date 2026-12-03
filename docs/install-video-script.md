@@ -20,7 +20,7 @@ script in the same pull request.
 | --- | --- | --- | --- |
 | 0:00 to 0:08 | Saint Nick logo and console screenshot | Install Saint Nick in three commands | Saint Nick is self-hosted and installs with Docker Compose. |
 | 0:08 to 0:20 | Requirement card | Docker Desktop or Docker Engine, Compose v2, buildx. An LLM key is optional at install time. | You need Docker with Compose v2 and buildx. PostgreSQL comes with the stack. |
-| 0:20 to 0:38 | Terminal: clone, enter, copy env | `git clone`, `cd Saint Nick`, `cp .env.example .env` | Clone the repository and create your environment file. |
+| 0:20 to 0:38 | Terminal: clone, enter, copy env | `git clone`, `cd saint-nick`, `cp .env.example .env` | Clone the repository and create your environment file. |
 | 0:38 to 0:48 | Editor open on `.env`, cursor on `POSTGRES_PASSWORD` | Set `POSTGRES_PASSWORD` | Set a database password. Add an LLM key here or later in the UI. |
 | 0:48 to 1:05 | Terminal: compose up, compose ps | `docker compose up -d --build`, `docker compose ps` | Start the stack. Two containers come up, Saint Nick and PostgreSQL. |
 | 1:05 to 1:20 | Terminal: log grep, then browser at localhost:8787 | `docker compose logs saintnick \| grep "Setup token"` | The logs print a one-time setup token. Open localhost port 8787 and paste it. |
@@ -31,8 +31,8 @@ script in the same pull request.
 ## Commands to record
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd Saint Nick
+git clone https://github.com/BaaRai/ARTEX.git saint-nick
+cd saint-nick
 cp .env.example .env
 # edit .env: POSTGRES_PASSWORD=change-me-please
 docker compose up -d --build

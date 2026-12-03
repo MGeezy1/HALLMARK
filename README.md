@@ -44,8 +44,10 @@ justify it, and every autonomous action passes through scope rules, approval gat
   findings, evidence quotes and retests are tied to the exact request/response.
 - **Autonomy with brakes.** Human-in-the-loop approvals, argv-prefix rules, scope/deny gates,
   token and turn budgets, a target noise governor, and prompt-injection framing on tool output.
-- **Self-hosted and model-agnostic.** One Go binary with the Next.js UI embedded, PostgreSQL,
-  your own Anthropic/OpenAI-compatible endpoint, or a local Ollama.
+- **Self-hosted and offline by default.** One Go binary with the Next.js UI embedded,
+  PostgreSQL, and a bundled **Ollama** inference container (model baked in, internal no-egress
+  network) — it runs with no internet and no API key. Point it at your own
+  Anthropic/OpenAI-compatible endpoint whenever you want.
 
 ---
 
@@ -55,14 +57,22 @@ justify it, and every autonomous action passes through scope rules, approval gat
 ## Quick start
 
 ```bash
-git clone https://github.com/MGeezy1/HALLMARK.git
-cd HALLMARK
-cp .env.example .env            # set POSTGRES_PASSWORD (and optionally an LLM key)
-docker compose up -d --build    # builds from this checkout, starts PostgreSQL
+git clone https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+cd saint-nick
+cp .env.example .env            # set POSTGRES_PASSWORD — no LLM key needed
+docker compose up -d --build    # app + PostgreSQL + the bundled offline Ollama
+                                # (first build pulls the ~5 GB llama3.1:8b model)
 ```
 
-Open **http://localhost:8787**. On the first visit `/setup` asks for the one-time setup token
-printed at startup:
+**Inference runs offline out of the box.** A bundled **Ollama** container ships with
+`llama3.1:8b` baked in and sits on an internal, no-egress network — no API key, no
+outbound connection. Point it at your own Anthropic/OpenAI-compatible endpoint any time in
+**North Pole → LLM**. On a GPU host, add the overlay:
+`docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build`.
+
+Open **http://localhost:8787** (the console is published on `0.0.0.0`, so it's also reachable
+from other machines on your network at `http://<host-ip>:8787`). On the first visit `/setup`
+asks for the one-time setup token printed at startup:
 
 ```bash
 docker compose logs saintnick | grep "Setup token"
@@ -355,8 +365,8 @@ worker remains confined to the intent it claimed.
 ### Option 1: one-click install script (recommended)
 
 ```bash
-git clone https://github.com/MGeezy1/HALLMARK.git
-cd HALLMARK
+git clone https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+cd saint-nick
 ./install.sh
 ```
 
@@ -376,8 +386,8 @@ first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 Build from a checkout with Docker Compose:
 
 ```bash
-git clone https://github.com/MGeezy1/HALLMARK.git
-cd HALLMARK
+git clone https://github.com/OBLIVION-EDGE-VR-LLC/christmas.git saint-nick
+cd saint-nick
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
 docker compose up -d --build
 # → http://localhost:8787
@@ -976,7 +986,7 @@ Your data is unaffected: `./data`, the `pgdata` volume and `./skills` are not pa
 #### Option 1: one-click update script
 
 ```bash
-cd HALLMARK
+cd saint-nick
 ./update.sh
 ```
 
@@ -987,7 +997,7 @@ recompile `./saintnick`; restart the process for it to take effect).
 #### Option 2: Docker (Compose or GHCR image)
 
 ```bash
-cd HALLMARK
+cd saint-nick
 git pull
 docker compose build saintnick
 docker compose up -d saintnick
