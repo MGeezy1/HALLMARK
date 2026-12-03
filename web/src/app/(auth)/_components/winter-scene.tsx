@@ -186,15 +186,16 @@ export function WinterScene() {
         <div className="sn-sleigh-bob">
           <svg viewBox="0 0 360 150" className="w-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <linearGradient id="sn-trail" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#ffdf9e" stopOpacity="0" />
-                <stop offset="100%" stopColor="#fff0c6" stopOpacity="0.95" />
+              <linearGradient id="sn-gold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#f6df93" />
+                <stop offset="48%" stopColor="#e0b24a" />
+                <stop offset="100%" stopColor="#b8831f" />
               </linearGradient>
-              <filter id="sn-tb" x="-20%" y="-60%" width="140%" height="220%">
-                <feGaussianBlur stdDeviation="3" />
-              </filter>
               <filter id="sn-warm" x="-40%" y="-80%" width="180%" height="260%">
-                <feDropShadow dx="0" dy="0" stdDeviation="2.4" floodColor="#ffd27a" floodOpacity="0.55" />
+                <feDropShadow dx="0" dy="0" stdDeviation="2.2" floodColor="#ffd27a" floodOpacity="0.5" />
+              </filter>
+              <filter id="sn-sant" x="-70%" y="-120%" width="240%" height="320%">
+                <feDropShadow dx="0" dy="1" stdDeviation="1.4" floodColor="#000" floodOpacity="0.45" />
               </filter>
               <radialGradient id="sn-nose" cx="50%" cy="50%" r="50%">
                 <stop offset="0%" stopColor="#ff9a9e" />
@@ -202,7 +203,7 @@ export function WinterScene() {
                 <stop offset="100%" stopColor="#c70b12" />
               </radialGradient>
               <filter id="sn-noseglow" x="-150%" y="-150%" width="400%" height="400%">
-                <feGaussianBlur stdDeviation="2.4" />
+                <feGaussianBlur stdDeviation="2.2" />
               </filter>
               <g id="sn-deer" fill="#241207">
                 <path d="M4 20 C 5 13, 14 11, 23 12 C 30 12.6, 35 14, 38 18 C 35 21, 29 22, 22 21.6 C 14 21.2, 6 23, 4 20 Z" />
@@ -210,70 +211,83 @@ export function WinterScene() {
                 <path d="M34 16 C 39 11, 42 7, 43 2 C 45.5 3, 46.5 6.5, 45 10 C 43.5 13.5, 40 16.5, 37 18 Z" />
                 <path d="M43 2.5 C 47 1, 50 1.5, 50.5 4 C 50 6, 47 6.5, 44 6 Z" />
                 <path
-                  d="M43 3 C 41 -2, 38 -4, 35 -5 M40.5 0 C 39 -3, 37.5 -4, 36 -4.5 M43 3 C 45 -2, 48 -4, 51 -4 M47 1 C 47 -2, 48 -4, 49.5 -5"
+                  d="M43 3 C 41 -2, 38 -4, 35 -5 M43 3 C 45 -2, 48 -4, 51 -4 M47 1 C 47 -2, 48 -4, 49.5 -5"
                   stroke="#241207"
                   strokeWidth="1.5"
                   fill="none"
                   strokeLinecap="round"
                 />
-                <path d="M11 21 C 7 27, 4 32, 1 35" stroke="#241207" strokeWidth="2.3" fill="none" strokeLinecap="round" />
-                <path d="M17 21 C 16 27, 17 32, 20 36" stroke="#241207" strokeWidth="2.3" fill="none" strokeLinecap="round" />
-                <path d="M29 21 C 28 26, 26 31, 23 35" stroke="#241207" strokeWidth="2.3" fill="none" strokeLinecap="round" />
-                <path d="M35 20 C 37 25, 40 29, 44 32" stroke="#241207" strokeWidth="2.3" fill="none" strokeLinecap="round" />
+                <path
+                  d="M11 21 C 7 27, 4 32, 1 35 M17 21 C 16 27, 17 32, 20 36 M29 21 C 28 26, 26 31, 23 35 M35 20 C 37 25, 40 29, 44 32"
+                  stroke="#241207"
+                  strokeWidth="2.3"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </g>
+              {/* sleigh + Santa, drawn facing left; flipped to face right at use-time */}
+              <g id="sn-sleigh-art">
+                <path
+                  d="M-10 54 C 2 60, 80 60, 88 52"
+                  stroke="url(#sn-gold)"
+                  strokeWidth="4.4"
+                  fill="none"
+                  strokeLinecap="round"
+                  filter="url(#sn-warm)"
+                />
+                <g filter="url(#sn-warm)">
+                  <path d="M-6 46 C -10 32, -2 26, 10 26 L 74 26 C 86 26, 90 34, 86 46 C 62 52, 8 52, -2 48 Z" fill="url(#sn-gold)" />
+                  <path d="M-6 46 C -32 42, -36 12, -12 7 C -1 5, 5 14, -3 23 C -7 16, -16 16, -16 25 C -16 34, -9 39, -6 46 Z" fill="url(#sn-gold)" />
+                  <path d="M-18 18 C -13 13, -5 15, -8 23 C -11 17, -17 18, -15 23" fill="none" stroke="#8a5f17" strokeWidth="1.5" />
+                  <path d="M0 42 C 28 38, 56 39, 84 41" stroke="#8a5f17" strokeWidth="1.4" fill="none" opacity="0.7" />
+                </g>
+                <path d="M2 28 C 22 24, 56 24, 76 28 L 74 36 C 52 32, 24 32, 4 36 Z" fill="#b00e18" />
+                <g filter="url(#sn-sant)">
+                  <path d="M32 20 C 25 7, 18 1, 12 -3" stroke="#c1121f" strokeWidth="7.5" fill="none" strokeLinecap="round" />
+                  <path d="M34 20 C 41 8, 48 2, 54 -2" stroke="#c1121f" strokeWidth="7.5" fill="none" strokeLinecap="round" />
+                  <circle cx="11" cy="-4" r="5" fill="#f7f4ee" />
+                  <circle cx="55" cy="-3" r="5" fill="#f7f4ee" />
+                  <path d="M19 32 C 17 17, 29 9, 41 10 C 53 11, 59 19, 55 32 C 45 37, 29 37, 19 32 Z" fill="#c1121f" />
+                  <path d="M20 30 C 31 34, 45 34, 54 30" stroke="#f7f4ee" strokeWidth="3.2" fill="none" />
+                  <path d="M21 26 C 31 29, 45 29, 53 26" stroke="#3a0a0d" strokeWidth="2.6" fill="none" />
+                  <rect x="34" y="23.5" width="6.4" height="5.2" rx="1.1" fill="#e8c15a" />
+                  <circle cx="33" cy="8" r="9.4" fill="#f6c9a8" />
+                  <circle cx="29.5" cy="7" r="1.5" fill="#2a1a12" />
+                  <circle cx="28" cy="11.5" r="2.4" fill="#e79a86" opacity="0.6" />
+                  <circle cx="24.5" cy="9.5" r="2" fill="#f0b48f" />
+                  <path d="M21 9 C 18 29, 47 29, 45 7 C 45 17, 41 25, 33 26 C 24 27, 21 19, 21 9 Z" fill="#f7f4ee" />
+                  <path d="M23 10 C 27 15, 31 15, 33 12 C 35 15, 39 15, 43 10" stroke="#f7f4ee" strokeWidth="3.2" fill="none" strokeLinecap="round" />
+                  <path d="M20 5 C 23 -7, 45 -9, 53 1 C 47 4, 30 6, 25 10 C 22 10, 20 8, 20 5 Z" fill="#c1121f" />
+                  <path d="M19.5 6.5 C 26 3, 40 2.5, 49 5" stroke="#f7f4ee" strokeWidth="3.4" fill="none" strokeLinecap="round" />
+                  <circle cx="54" cy="-1" r="4.2" fill="#f7f4ee" />
+                </g>
               </g>
             </defs>
 
-            {/* magic trail */}
+            {/* magic trail — behind the sleigh (left) */}
             <path
-              d="M-8 92 C 70 78, 150 96, 236 78"
-              stroke="url(#sn-trail)"
-              strokeWidth="10"
+              d="M-20 92 C 34 84, 78 94, 110 88"
+              stroke="#fff0c6"
+              strokeWidth="9"
               strokeLinecap="round"
               fill="none"
-              filter="url(#sn-tb)"
-              opacity="0.9"
+              opacity="0.3"
+              filter="url(#sn-warm)"
             />
-            {/* reins */}
-            <path d="M236 74 C 205 64, 150 60, 60 66" stroke="#6a4a2a" strokeWidth="1.8" fill="none" opacity="0.9" />
-
-            {/* reindeer team on a gentle upward arc */}
+            {/* sleigh behind (left), flipped to face the direction of travel */}
+            <use href="#sn-sleigh-art" transform="translate(120 64) scale(-1 1)" />
+            {/* reins from the sleigh forward to the team */}
+            <path d="M126 74 C 150 66, 180 60, 214 58" stroke="#6a4a2a" strokeWidth="1.8" fill="none" opacity="0.9" />
+            {/* reindeer IN FRONT (right), facing forward, pulling */}
             <g filter="url(#sn-warm)">
-              <use href="#sn-deer" transform="translate(26 70)" />
-              <use href="#sn-deer" transform="translate(74 62) scale(1.02)" />
-              <use href="#sn-deer" transform="translate(124 56) scale(1.04)" />
-              <use href="#sn-deer" transform="translate(176 50) scale(1.06)" />
+              <use href="#sn-deer" transform="translate(170 72)" />
+              <use href="#sn-deer" transform="translate(210 66) scale(1.02)" />
+              <use href="#sn-deer" transform="translate(250 60) scale(1.04)" />
+              <use href="#sn-deer" transform="translate(292 54) scale(1.06)" />
             </g>
-            {/* Rudolph's glowing nose */}
-            <circle className="sn-rudolph" cx="229" cy="55" r="5.5" fill="url(#sn-nose)" opacity="0.65" filter="url(#sn-noseglow)" />
-            <circle cx="229" cy="55" r="3" fill="url(#sn-nose)" />
-
-            {/* sleigh */}
-            <g transform="translate(232 60)" filter="url(#sn-warm)">
-              <path d="M-18 50 C -28 42, -20 35, -6 37 L 86 37 C 95 41, 90 51, 78 51 Z" fill="#8f0d16" />
-              <path d="M-16 52 C -28 46, -22 34, -5 37" stroke="#e8c15a" strokeWidth="3.4" fill="none" strokeLinecap="round" />
-              <path d="M-6 54 C 2 58, 80 58, 86 51" stroke="#e8c15a" strokeWidth="3" fill="none" strokeLinecap="round" />
-              <path d="M-8 38 C -12 22, -2 14, 12 14 L 64 14 C 80 14, 84 24, 80 36 C 58 44, 8 44, -2 40 Z" fill="#c1121f" />
-              <path d="M-8 38 C -24 32, -24 14, -8 11 C -1 10, 2 16, -2 21 C -4 17, -8 16, -9 19" fill="#c1121f" />
-              <path d="M-8 11 C -1 10, 2 16, -2 21" fill="none" stroke="#e8c15a" strokeWidth="2" strokeLinecap="round" />
-              <path d="M-2 32 C 26 28, 54 29, 78 31" stroke="#e8c15a" strokeWidth="2.2" fill="none" opacity="0.92" />
-              {/* gift sack */}
-              <path d="M58 32 C 52 12, 86 10, 86 30 C 86 41, 64 41, 58 32 Z" fill="#6a4423" />
-              <path d="M66 15 l3.4 -5 3.4 5 z" fill="#e0b84a" />
-              <circle cx="78" cy="18" r="3.2" fill="#146b3a" />
-              <circle cx="72" cy="22" r="2.4" fill="#e8c15a" />
-              {/* Santa, facing forward */}
-              <g>
-                <path d="M26 36 C 22 20, 32 13, 44 14 C 55 15, 59 23, 56 36 C 46 40, 34 40, 26 36 Z" fill="#b00e18" />
-                <circle cx="30" cy="16" r="7.4" fill="#f6ddc8" />
-                <path d="M23.5 16 C 24 27, 39 27, 38 15 C 38 21, 34 25, 30.5 25 C 27 25, 23.5 21, 23.5 16 Z" fill="#f7f4ee" />
-                <circle cx="28" cy="15.5" r="1.1" fill="#2a1a12" />
-                <path d="M22 13 C 24 4, 39 2, 45 10 C 41 12, 28 13, 24 15 C 22 15, 21.5 14, 22 13 Z" fill="#c1121f" />
-                <path d="M21.5 14.5 C 28 12, 38 12, 44.5 13.5" stroke="#f7f4ee" strokeWidth="2.8" fill="none" strokeLinecap="round" />
-                <circle cx="45.5" cy="9.5" r="3.1" fill="#f7f4ee" />
-                <path d="M26 30 C 16 28, 8 26, 0 25" stroke="#b00e18" strokeWidth="3.6" fill="none" strokeLinecap="round" />
-                <circle cx="1" cy="25" r="2.4" fill="#f6ddc8" />
-              </g>
-            </g>
+            {/* Rudolph's glowing nose on the lead reindeer */}
+            <circle className="sn-rudolph" cx="347" cy="60" r="5" fill="url(#sn-nose)" opacity="0.65" filter="url(#sn-noseglow)" />
+            <circle cx="347" cy="60" r="3" fill="url(#sn-nose)" />
           </svg>
         </div>
       </div>
