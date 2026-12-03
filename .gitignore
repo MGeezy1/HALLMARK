@@ -66,3 +66,6 @@ posture-runs/
 
 # benchmark runner output (one dir per run)
 benchmark-results/
+
+# Superpowers SDD scratch (ledgers, briefs, review packages)
+.superpowers/
