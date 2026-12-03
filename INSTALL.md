@@ -92,7 +92,7 @@ then open <http://localhost:8787> on your machine, or expose it deliberately:
 
 ```bash
 # .env
-ARTEX_BIND_ADDR=0.0.0.0
+SANTA_BIND_ADDR=0.0.0.0
 ```
 
 ```bash
@@ -167,8 +167,8 @@ use the official Docker image, which includes bash. Restart ARTEX after the fix.
 ### The top right says `dev`
 
 `dev` means the build carried no version stamp, not a different branch. A checkout built through
-`install.sh` or `update.sh` on current main stamps `ARTEX_VERSION` from `git describe` and
-`ARTEX_REVISION` from `git rev-parse HEAD`. To identify an older local build, run `git describe
+`install.sh` or `update.sh` on current main stamps `SANTA_VERSION` from `git describe` and
+`SANTA_REVISION` from `git rev-parse HEAD`. To identify an older local build, run `git describe
 --tags --always --dirty` or `git rev-parse HEAD` in the checkout it was built from. If the checkout is
 gone, the image ID and build date are the only remaining identifiers.
 

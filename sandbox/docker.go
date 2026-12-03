@@ -508,12 +508,12 @@ func (b *DockerBackend) ensureTask(ctx context.Context, taskID string, scopeDoma
 			"Image": b.cfg.ProxyImage,
 			"User":  fmt.Sprintf("%d:%d", WorkerUID, WorkerGID),
 			"Env": []string{
-				"ARTEX_TASK_ID=" + taskID,
-				"ARTEX_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
-				"ARTEX_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
-				fmt.Sprintf("ARTEX_PROXY_PORT=%d", DefaultProxyPort),
-				fmt.Sprintf("ARTEX_SOCKS_PORT=%d", DefaultSocksPort),
-				"ARTEX_EGRESS_LOG_PATH=/audit/egress.jsonl",
+				"SANTA_TASK_ID=" + taskID,
+				"SANTA_SCOPE_DOMAINS=" + strings.Join(scopeDomains, ","),
+				"SANTA_SCOPE_CIDRS=" + strings.Join(scopeCIDRs, ","),
+				fmt.Sprintf("SANTA_PROXY_PORT=%d", DefaultProxyPort),
+				fmt.Sprintf("SANTA_SOCKS_PORT=%d", DefaultSocksPort),
+				"SANTA_EGRESS_LOG_PATH=/audit/egress.jsonl",
 			},
 			"Labels": map[string]string{
 				LabelTask:      taskID,
