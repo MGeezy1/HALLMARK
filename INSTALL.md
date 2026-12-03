@@ -1,8 +1,10 @@
 # Install Saint Nick
 
-Saint Nick is self-hosted. The supported setup is Docker Compose, which starts Saint Nick and PostgreSQL
-together. You need an LLM API key for exploration, but the console starts without one and you can
-add it later in the UI.
+Saint Nick is self-hosted. The supported setup is Docker Compose, which starts Saint Nick, PostgreSQL,
+and a **bundled offline Ollama** inference container together. **No LLM API key is required** — the
+Ollama container ships with `llama3.1:8b` baked in and runs on an internal, no-egress network, so
+exploration works out of the box with no internet. You can point it at your own
+Anthropic/OpenAI-compatible endpoint later in **North Pole → LLM**.
 
 | Path | Needs | Use it when |
 | --- | --- | --- |
@@ -19,15 +21,19 @@ add it later in the UI.
   building instead of leaving an unhealthy runner after the image build (tracked in #742).
 - PostgreSQL 16 is started by the Compose files. A local binary or a standalone container needs an
   existing database.
-- An Anthropic or OpenAI compatible API key for exploration. It can be set in `.env` or later in
-  **System, LLM**.
+- **No LLM API key needed** — the bundled Ollama container provides offline inference by default.
+  To use a hosted model instead, set a key in `.env` or later in **North Pole → LLM**.
+- Disk and bandwidth for the first build: the Ollama image bakes in the `llama3.1:8b` model
+  (~5 GB download at build time; the running container then needs no network).
+- A GPU is optional. CPU inference works; for an NVIDIA GPU add `docker-compose.gpu.yml` (see
+  [Offline inference](docs/offline-inference.md)).
 - Ports 8787 (console) and 8788 (recording proxy) free on the host.
 
 ## Option 1: one-click script, recommended
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd Saint Nick
+git clone https://github.com/BaaRai/ARTEX.git saint-nick
+cd saint-nick
 ./install.sh
 ```
 
@@ -44,8 +50,8 @@ docker compose logs saintnick | grep "Setup token"
 ## Option 2: Docker Compose manual
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd Saint Nick
+git clone https://github.com/BaaRai/ARTEX.git saint-nick
+cd saint-nick
 cp .env.example .env            # set POSTGRES_PASSWORD, optionally an LLM key
 docker compose up -d --build
 docker compose logs saintnick | grep "Setup token"
