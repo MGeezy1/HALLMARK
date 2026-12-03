@@ -124,7 +124,8 @@ COPY --from=tools /opt/nuclei-templates /opt/nuclei-templates
 ENV NUCLEI_TEMPLATES_DIR=/opt/nuclei-templates \
     DISABLE_NUCLEI_TEMPLATES_PUBLIC_DOWNLOAD=true
 RUN set -eux; \
-    ln -s /opt/sqlmap/sqlmap.py /usr/local/bin/sqlmap; \
+    printf '#!/bin/sh\nexec python3 /opt/sqlmap/sqlmap.py "$@"\n' > /usr/local/bin/sqlmap; \
+    chmod 0755 /usr/local/bin/sqlmap; \
     nuclei -version >/dev/null 2>&1; httpx -version; subfinder -version; katana -version; \
     ffuf -V >/dev/null; dalfox --version >/dev/null; sqlmap --version >/dev/null
 RUN chmod 0755 /usr/local/bin/artex-exec-wrap
