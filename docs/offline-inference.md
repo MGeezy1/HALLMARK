@@ -67,6 +67,12 @@ CPU works by default. `llama3.1:8b` fits comfortably in ~12 GB of VRAM. On a hos
 docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
 ```
 
+## Use the host's Ollama instead
+
+If the host already runs Ollama (for example GPU Ollama on an NVIDIA Jetson, where the stock
+sidecar image falls back to CPU), turn the sidecar off and point the app at
+`host.docker.internal:11434`. See [jetson-host-ollama.md](jetson-host-ollama.md).
+
 ## Use a hosted provider instead
 
 Offline Ollama is only the default. To use Anthropic, OpenAI, or any OpenAI-compatible gateway,

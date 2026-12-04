@@ -441,7 +441,10 @@ its own variable. The server percent-encodes it into the connection URL, so a pa
 literal `$`. The `SANTA_PG_*` variables take the password raw; quote it in a shell.
 
 The image includes a scanner toolchain (`nmap`, `nuclei`, `httpx`, `katana`, `ffuf`, `dalfox`,
-`sqlmap`, `ripgrep`, `curl`, `npm`, …) and built-in `/app/skills`. The GHCR Compose file below
+`sqlmap`, `ripgrep`, `curl`, `npm`, …) and built-in `/app/skills`. With `SANTA_SANDBOX=required`
+agent commands run in the `saintnick-worker` image instead, which ships the same pinned
+`nuclei` (with a baked template set), `httpx`, `subfinder`, `katana`, `ffuf`, `dalfox` and
+`sqlmap`. The GHCR Compose file below
 persists `./keys` and `./data`; it does not mount a host `skills/` directory, so the image's
 built-in skills are used.
 
